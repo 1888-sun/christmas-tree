@@ -61,17 +61,17 @@
   @keyframes breath { 0%,100% { box-shadow:0 6px 20px rgba(0,0,0,.45), 0 0 12px rgba(255,210,110,.25); } 50% { box-shadow:0 6px 20px rgba(0,0,0,.45), 0 0 26px rgba(255,210,110,.55); } }
 
   /* ===== 卡片编辑弹窗 ===== */
-  #mask, #treeMask { position:fixed; inset:0; z-index:20; background:rgba(3,8,20,.66); backdrop-filter:blur(4px);
+  #mask, #treeMask, #shareMask { position:fixed; inset:0; z-index:20; background:rgba(3,8,20,.66); backdrop-filter:blur(4px);
     display:none; align-items:center; justify-content:center; padding:16px; }
-  #mask.show, #treeMask.show { display:flex; }
-  #panel, #treePanel {
+  #mask.show, #treeMask.show, #shareMask.show { display:flex; }
+  #panel, #treePanel, #sharePanel {
     width:min(400px,94vw); background:linear-gradient(165deg,#fffdf6,#fdf3e3);
     border-radius:18px; border:3px solid #c9403a; box-shadow:0 20px 60px rgba(0,0,0,.5);
     padding:22px 22px 18px; color:#5b2c2c; animation:pop .22s ease;
     max-height:88vh; overflow-y:auto;
   }
   @keyframes pop { from { transform:scale(.85); opacity:0; } to { transform:scale(1); opacity:1; } }
-  #panel h2, #treePanel h2 { font-size:20px; color:#b03a34; letter-spacing:2px; display:flex; align-items:center; gap:8px; }
+  #panel h2, #treePanel h2, #sharePanel h2 { font-size:20px; color:#b03a34; letter-spacing:2px; display:flex; align-items:center; gap:8px; }
   #panel .tabs { display:flex; gap:8px; margin:14px 0 12px; }
   #panel .tabs button {
     flex:1; padding:8px 0; border-radius:10px; border:2px solid #d9b8a0; background:#fff;
@@ -140,6 +140,21 @@
     background:#eee2d0; color:#8a5a3a; font-size:14px; letter-spacing:2px; cursor:pointer; font-family:inherit; }
   #treePanel .note { margin-top:10px; font-size:12px; color:#b08a6a; line-height:1.6; }
 
+  /* ===== 分享二维码弹窗 ===== */
+  #qrWrap { margin-top:14px; background:#fff; border-radius:14px; padding:16px 16px 10px;
+    border:2px solid #ecdcc8; text-align:center; }
+  #qrBox { width:min(230px,62vw); margin:0 auto; }
+  #qrBox svg { display:block; width:100%; height:auto; }
+  #qrName { margin-top:8px; font-size:13px; color:#8a5a3a; letter-spacing:1px; }
+  #sharePanel .srow { display:flex; gap:10px; margin-top:14px; }
+  #sharePanel .srow button { flex:1; padding:10px 0; border:none; border-radius:12px; font-size:14px;
+    letter-spacing:1px; cursor:pointer; font-family:inherit; }
+  #copyLinkBtn { background:#1f7a4d; color:#fff; }
+  #saveQrBtn { background:#c9403a; color:#fff; }
+  #closeShareBtn { width:100%; margin-top:10px; padding:9px 0; border:none; border-radius:12px;
+    background:#eee2d0; color:#8a5a3a; font-size:14px; letter-spacing:2px; cursor:pointer; font-family:inherit; }
+  #sharePanel .note { margin-top:10px; font-size:12px; color:#b08a6a; line-height:1.6; }
+
   /* ===== toast ===== */
   #toast { position:fixed; left:50%; top:88px; transform:translateX(-50%) translateY(-8px); z-index:30;
     background:rgba(20,40,70,.9); color:#ffe9b8; padding:9px 22px; border-radius:999px; font-size:14px;
@@ -170,6 +185,7 @@
 
 <div id="ctrl">
   <div class="wrap"><button id="addBtn" title="添加卡片"><span>✉</span></button><div class="tip"><span>添加祝福卡片</span></div></div>
+  <div class="wrap"><button id="shareBtn" title="分享二维码"><span>📤</span></button><div class="tip"><span>分享我的圣诞树</span></div></div>
   <div class="wrap"><button id="spinBtn" title="暂停/旋转"><span>⏸</span></button><div class="tip"><span>暂停 / 恢复旋转</span></div></div>
   <div class="wrap"><button id="zoomInBtn"><span>＋</span></button><div class="tip"><span>放大</span></div></div>
   <div class="wrap"><button id="zoomOutBtn"><span>－</span></button><div class="tip"><span>缩小</span></div></div>
@@ -224,6 +240,26 @@
 </div>
 
 <div id="toast"></div>
+
+<!-- ===== 分享二维码弹窗 ===== -->
+<div id="shareMask">
+  <div id="sharePanel">
+    <h2><span>📤</span><span>分享我的圣诞树</span></h2>
+    <div id="qrWrap">
+      <div id="qrBox"></div>
+      <div id="qrName"></div>
+    </div>
+    <div class="srow">
+      <button id="copyLinkBtn"><span>🔗 复制链接</span></button>
+      <button id="saveQrBtn"><span>💾 保存二维码</span></button>
+    </div>
+    <button id="closeShareBtn"><span>关闭</span></button>
+    <div class="note"><span>朋友扫码或打开链接，就能收到这棵树并保存到自己的浏览器；祝福文字会完整带过去，照片卡片太大放不进二维码，不会被分享。</span></div>
+  </div>
+</div>
+
+<script src="https://fastly.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js';document.head.appendChild(s);"></script>
+<script src="https://fastly.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';document.head.appendChild(s);"></script>
 
 <script>
 /* ================================================================
@@ -1027,6 +1063,127 @@
     toast('「' + name + '」的圣诞树已生成 🎄');
   };
 
+  /* ---------- 二维码分享 ---------- */
+  var shareMask = document.getElementById('shareMask');
+  var qrBox = document.getElementById('qrBox');
+  var qrName = document.getElementById('qrName');
+  var shareURL = '';
+
+  function buildShareURL() {
+    var cs = [];
+    for (var i = 0; i < cards.length && cs.length < 12; i++) {
+      var c = cards[i];
+      if (c.type === 'text' && c.text) cs.push({ x: c.text, a: +c.ang.toFixed(2), t: +c.t.toFixed(2) });
+    }
+    var data = { n: activeTree.name || '', th: activeTree.theme, c: cs };
+    var base = location.origin + location.pathname;
+    // 控制链接长度，保证二维码可扫（放不下时从后往前减少卡片）
+    while (true) {
+      var enc = LZString.compressToEncodedURIComponent(JSON.stringify(data));
+      var url = base + '#t=' + enc;
+      if (url.length <= 2600 || !data.c.length) return url;
+      data.c.pop();
+    }
+  }
+
+  function makeQR(url) {
+    var qr = qrcode(0, 'L');
+    qr.addData(url);
+    qr.make();
+    return qr;
+  }
+
+  document.getElementById('shareBtn').onclick = function () {
+    if (typeof LZString === 'undefined' || typeof qrcode === 'undefined') {
+      toast('分享组件还没加载好，请检查网络后重试'); return;
+    }
+    try {
+      shareURL = buildShareURL();
+      var qr = makeQR(shareURL);
+      qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+      qrName.textContent = (activeTree.name || '我') + ' 的圣诞树 · 扫码收下这棵树 🎁';
+      modalOpen = true;
+      shareMask.classList.add('show');
+    } catch (e) {
+      toast('卡片内容太多，二维码放不下，试试减少一些卡片');
+    }
+  };
+
+  function closeShare() { shareMask.classList.remove('show'); modalOpen = false; }
+  document.getElementById('closeShareBtn').onclick = closeShare;
+  shareMask.addEventListener('click', function (e) { if (e.target === shareMask) closeShare(); });
+
+  document.getElementById('copyLinkBtn').onclick = function () {
+    if (!shareURL) return;
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = shareURL; document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('链接已复制，快发给朋友吧 🔗'); }
+      catch (e) { toast('复制失败，请长按二维码图片保存分享'); }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareURL).then(function () { toast('链接已复制，快发给朋友吧 🔗'); }, fallback);
+    } else fallback();
+  };
+
+  document.getElementById('saveQrBtn').onclick = function () {
+    if (!shareURL) return;
+    try {
+      var qr = makeQR(shareURL);
+      var n = qr.getModuleCount(), margin = 4;
+      var cell = Math.max(2, Math.floor(640 / (n + margin * 2)));
+      var size = cell * (n + margin * 2);
+      var cv = document.createElement('canvas');
+      cv.width = cv.height = size;
+      var c2 = cv.getContext('2d');
+      c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, size, size);
+      c2.fillStyle = '#1a2233';
+      for (var r = 0; r < n; r++) for (var col = 0; col < n; col++) {
+        if (qr.isDark(r, col)) c2.fillRect((col + margin) * cell, (r + margin) * cell, cell, cell);
+      }
+      var a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = (activeTree.name || '我的') + '的圣诞树二维码.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('二维码已保存 📥');
+    } catch (e) { toast('保存失败，请截屏分享二维码'); }
+  };
+
+  /* ---------- 接收分享的圣诞树（链接 #t= 携带数据） ---------- */
+  function importFromHash() {
+    var m = location.hash.match(/[#&]t=([^&]+)/);
+    if (!m) return;
+    try {
+      if (typeof LZString === 'undefined') return;
+      var json = LZString.decompressFromEncodedURIComponent(m[1]);
+      var d = JSON.parse(json);
+      if (!d || !Array.isArray(d.c)) throw new Error('bad data');
+      var sig = JSON.stringify({ n: d.n, th: d.th, c: d.c });
+      var found = null;
+      trees.forEach(function (t) { if (t.sig === sig) found = t; });
+      if (found) {
+        activeTree = found;
+      } else {
+        var stamp = Date.now();
+        var newCards = d.c.slice(0, 20).map(function (c, i) {
+          return { id: 's' + stamp + '-' + i, type: 'text', text: String(c.x || '').slice(0, 60),
+            ang: +c.a || 0, t: clamp(+c.t || 0.5, 0.1, 0.95) };
+        });
+        if (!newCards.length) newCards = defaultCards('s' + stamp);
+        var tr = { id: 't' + stamp, name: String(d.n || '朋友').slice(0, 12),
+          theme: THEMES[d.th] ? d.th : 'classic', cards: newCards, sig: sig };
+        trees.push(tr);
+        activeTree = tr;
+      }
+      applyTree();
+      saveTrees();
+      toast('已收到「' + (activeTree.name || '朋友') + '」分享的圣诞树 🎁');
+    } catch (e) { /* 数据损坏则忽略，正常打开自己的树 */ }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
+
   /* ---------- toast ---------- */
   var toastEl = document.getElementById('toast'), toastTimer = null;
   function toast(msg) {
@@ -1050,6 +1207,7 @@
   }
   window.addEventListener('resize', resize);
   resize();
+  importFromHash();
   requestAnimationFrame(frame);
 })();
 </script>
