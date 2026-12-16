@@ -49,17 +49,29 @@
   #ctrl .wrap { position:relative; }
   #ctrl .wrap:hover .tip { opacity:1; }
 
+  /* ===== 右下角：创建我的圣诞树 ===== */
+  #myTreeBtn {
+    position:fixed; right:16px; bottom:18px; z-index:7; border:none; cursor:pointer;
+    padding:13px 22px; border-radius:999px; font-family:inherit; font-size:15px; letter-spacing:1px;
+    color:#fff; background:linear-gradient(135deg,#c9403a,#1f7a4d);
+    box-shadow:0 6px 20px rgba(0,0,0,.45), 0 0 18px rgba(255,210,110,.3);
+    transition:transform .15s; animation:breath 2.6s ease-in-out infinite;
+  }
+  #myTreeBtn:hover { transform:scale(1.07); }
+  @keyframes breath { 0%,100% { box-shadow:0 6px 20px rgba(0,0,0,.45), 0 0 12px rgba(255,210,110,.25); } 50% { box-shadow:0 6px 20px rgba(0,0,0,.45), 0 0 26px rgba(255,210,110,.55); } }
+
   /* ===== 卡片编辑弹窗 ===== */
-  #mask { position:fixed; inset:0; z-index:20; background:rgba(3,8,20,.66); backdrop-filter:blur(4px);
+  #mask, #treeMask { position:fixed; inset:0; z-index:20; background:rgba(3,8,20,.66); backdrop-filter:blur(4px);
     display:none; align-items:center; justify-content:center; padding:16px; }
-  #mask.show { display:flex; }
-  #panel {
+  #mask.show, #treeMask.show { display:flex; }
+  #panel, #treePanel {
     width:min(400px,94vw); background:linear-gradient(165deg,#fffdf6,#fdf3e3);
     border-radius:18px; border:3px solid #c9403a; box-shadow:0 20px 60px rgba(0,0,0,.5);
     padding:22px 22px 18px; color:#5b2c2c; animation:pop .22s ease;
+    max-height:88vh; overflow-y:auto;
   }
   @keyframes pop { from { transform:scale(.85); opacity:0; } to { transform:scale(1); opacity:1; } }
-  #panel h2 { font-size:20px; color:#b03a34; letter-spacing:2px; display:flex; align-items:center; gap:8px; }
+  #panel h2, #treePanel h2 { font-size:20px; color:#b03a34; letter-spacing:2px; display:flex; align-items:center; gap:8px; }
   #panel .tabs { display:flex; gap:8px; margin:14px 0 12px; }
   #panel .tabs button {
     flex:1; padding:8px 0; border-radius:10px; border:2px solid #d9b8a0; background:#fff;
@@ -91,16 +103,57 @@
   #delBtn { flex:0 0 auto; padding:10px 14px; background:#fff; color:#c9403a; border:2px solid #e4b7b3 !important; }
   #counter { margin-top:10px; text-align:right; font-size:12px; color:#b08a6a; }
 
+  /* ===== 创建圣诞树弹窗 ===== */
+  #treePanel .lbl { margin:14px 0 6px; font-size:14px; color:#8a5a3a; letter-spacing:1px; }
+  #treeName {
+    width:100%; border:2px dashed #d9b8a0; border-radius:12px; padding:10px 12px;
+    font-size:15px; color:#5b2c2c; background:#fffef9; outline:none; font-family:inherit;
+  }
+  #treeName:focus { border-color:#c9403a; }
+  .swatches { display:flex; gap:10px; }
+  .swatch { flex:1; height:52px; border-radius:12px; border:3px solid #e8d8c2; cursor:pointer;
+    display:flex; align-items:flex-end; justify-content:center; padding-bottom:4px;
+    color:#fff; font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.6); font-family:inherit; transition:transform .12s; }
+  .swatch:hover { transform:scale(1.05); }
+  .swatch.on { border-color:#c9403a; box-shadow:0 0 0 2px rgba(201,64,58,.35); }
+  .sw-classic { background:linear-gradient(160deg,#3fa860,#175c31); }
+  .sw-snow { background:linear-gradient(160deg,#7cc4ff,#1c4f6e); }
+  .sw-sakura { background:linear-gradient(160deg,#ff9de2,#8e2c50); }
+  .sw-gold { background:linear-gradient(160deg,#ffd166,#8a6b1a); }
+  #createTreeBtn {
+    width:100%; margin-top:16px; padding:12px 0; border:none; border-radius:12px;
+    background:linear-gradient(135deg,#c9403a,#1f7a4d); color:#fff; font-size:16px;
+    letter-spacing:2px; cursor:pointer; font-family:inherit;
+  }
+  #createTreeBtn:hover { filter:brightness(1.1); }
+  #treeList { margin-top:4px; }
+  .treeRow { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px;
+    background:#fff; margin-bottom:6px; border:1px solid #ecdcc8; font-size:14px; }
+  .treeRow .dot { width:14px; height:14px; border-radius:50%; flex:0 0 auto; }
+  .treeRow .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .treeRow .cur { font-size:12px; color:#1f7a4d; flex:0 0 auto; }
+  .treeRow button { flex:0 0 auto; border:none; border-radius:8px; padding:5px 10px; font-size:12px;
+    cursor:pointer; font-family:inherit; }
+  .treeRow .sw { background:#1f7a4d; color:#fff; }
+  .treeRow .rm { background:#fff; color:#c9403a; border:1px solid #e4b7b3; }
+  #closeTreeBtn { width:100%; margin-top:10px; padding:9px 0; border:none; border-radius:12px;
+    background:#eee2d0; color:#8a5a3a; font-size:14px; letter-spacing:2px; cursor:pointer; font-family:inherit; }
+  #treePanel .note { margin-top:10px; font-size:12px; color:#b08a6a; line-height:1.6; }
+
   /* ===== toast ===== */
   #toast { position:fixed; left:50%; top:88px; transform:translateX(-50%) translateY(-8px); z-index:30;
     background:rgba(20,40,70,.9); color:#ffe9b8; padding:9px 22px; border-radius:999px; font-size:14px;
     border:1px solid rgba(255,233,184,.3); opacity:0; transition:all .3s; pointer-events:none; letter-spacing:1px; }
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
+  @media (max-width:900px) {
+    #hint { bottom:74px; white-space:normal; max-width:92vw; text-align:center; }
+  }
   @media (max-width:600px) {
     #ctrl { right:10px; gap:8px; }
     #ctrl button { width:40px; height:40px; font-size:17px; }
-    #hint { font-size:11px; padding:7px 14px; bottom:12px; max-width:94vw; white-space:normal; text-align:center; }
+    #hint { font-size:11px; padding:7px 14px; }
+    #myTreeBtn { right:10px; bottom:14px; padding:11px 16px; font-size:13px; }
   }
 </style>
 </head>
@@ -109,7 +162,7 @@
 <canvas id="stage"></canvas>
 
 <header>
-  <h1>🎄 Merry Christmas 🎄</h1>
+  <h1 id="mainTitle">🎄 Merry Christmas 🎄</h1>
   <p><span>愿每一颗闪烁的星，都替我说一句祝福</span></p>
 </header>
 
@@ -123,6 +176,9 @@
   <div class="wrap"><button id="resetBtn"><span>↺</span></button><div class="tip"><span>复位视角</span></div></div>
 </div>
 
+<button id="myTreeBtn"><span>🎄 创建我的圣诞树</span></button>
+
+<!-- ===== 卡片编辑弹窗 ===== -->
 <div id="mask">
   <div id="panel">
     <h2><span>🎁</span><span id="panelTitle">编辑祝福卡片</span></h2>
@@ -146,6 +202,27 @@
   </div>
 </div>
 
+<!-- ===== 创建我的圣诞树弹窗 ===== -->
+<div id="treeMask">
+  <div id="treePanel">
+    <h2><span>🎄</span><span>创建我的圣诞树</span></h2>
+    <div class="lbl"><span>给它起个名字（比如你的名字）</span></div>
+    <input id="treeName" maxlength="12" placeholder="例如：小雨的圣诞树">
+    <div class="lbl"><span>选一个喜欢的配色</span></div>
+    <div class="swatches">
+      <button class="swatch sw-classic on" data-theme="classic"><span>经典绿</span></button>
+      <button class="swatch sw-snow" data-theme="snow"><span>冰雪蓝</span></button>
+      <button class="swatch sw-sakura" data-theme="sakura"><span>粉樱</span></button>
+      <button class="swatch sw-gold" data-theme="gold"><span>鎏金</span></button>
+    </div>
+    <button id="createTreeBtn"><span>✨ 生成我的圣诞树</span></button>
+    <div class="lbl"><span>我的圣诞树们（点击切换）</span></div>
+    <div id="treeList"></div>
+    <button id="closeTreeBtn"><span>关闭</span></button>
+    <div class="note"><span>每棵树和树上的卡片都保存在你自己的浏览器里，别人打开这个网页看到的是他们自己的树 💝</span></div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -155,6 +232,7 @@
    - 粒子圣诞树 + 彩球 + 灯串 + 可编辑祝福卡片
    - 背景闪烁星星 / 流星 / 飘雪
    - 拖动旋转（带惯性）、滚轮与双指缩放
+   - 每人可创建多棵专属圣诞树（名字 + 主题配色，本地保存）
    ================================================================ */
 (function () {
   'use strict';
@@ -174,15 +252,39 @@
   var TREE_H = 540, TREE_R = 225, FOCAL = 1200;
   var fitZoom = 1, userZoomed = false;
 
+  /* ---------- 主题配色 ---------- */
+  var THEMES = {
+    classic: { label: '经典绿', dot: '#2e8b4f',
+      foliage: ['#175c31', '#237a44', '#2e8b4f'], edge: ['#4cc06d', '#3fa860'], snow: '#eaf6ff',
+      lights: ['#ffd54a', '#ff6b6b', '#6bc5ff', '#ff9de2', '#fff3b0'],
+      balls: [['#ff5252', '#8e1c1c'], ['#ffd166', '#9a6b12'], ['#5aa9ff', '#1c4c8e'], ['#ff8fab', '#a12c4e'], ['#c0f0ff', '#3a7d94'], ['#e6b3ff', '#6a2c8e']],
+      halo: '80,180,110', star: ['#fff8dc', '#ffb62e'], starGlow: '#ffd54a' },
+    snow: { label: '冰雪蓝', dot: '#5aa9d9',
+      foliage: ['#1c4f6e', '#2a6f97', '#3d8ab8'], edge: ['#7cc4ff', '#5aa9d9'], snow: '#ffffff',
+      lights: ['#ffffff', '#9be5ff', '#c0f0ff', '#6bc5ff', '#e8f7ff'],
+      balls: [['#9be5ff', '#1c4c6e'], ['#ffffff', '#7d94a8'], ['#5aa9ff', '#1c3c8e'], ['#c0f0ff', '#2a6f97'], ['#b3fff0', '#1f7a6d'], ['#e6f2ff', '#5a7d9e']],
+      halo: '90,160,220', star: ['#ffffff', '#7cc4ff'], starGlow: '#9be5ff' },
+    sakura: { label: '粉樱', dot: '#f078b8',
+      foliage: ['#8e2c50', '#b03a68', '#d1568f'], edge: ['#ff9de2', '#f078b8'], snow: '#fff0f6',
+      lights: ['#ffd1e8', '#ff8fab', '#fff3b0', '#e6b3ff', '#ffffff'],
+      balls: [['#ff8fab', '#8e1c3c'], ['#ffd1e8', '#a12c5e'], ['#e6b3ff', '#6a2c8e'], ['#ffffff', '#b08aa0'], ['#ffb3c6', '#94304e'], ['#ffc9de', '#b85a7d']],
+      halo: '220,110,170', star: ['#fff0f6', '#ff8fab'], starGlow: '#ff9de2' },
+    gold: { label: '鎏金', dot: '#e6b84a',
+      foliage: ['#6e5210', '#8a6b1a', '#a8842a'], edge: ['#ffd166', '#e6b84a'], snow: '#fff8dc',
+      lights: ['#ffd54a', '#fff3b0', '#ffb62e', '#ffe9a0', '#ffffff'],
+      balls: [['#ffd166', '#8a5a12'], ['#ff5252', '#8e1c1c'], ['#fff3b0', '#9a7b22'], ['#ffb62e', '#946012'], ['#ffe9a0', '#a8842a'], ['#ffffff', '#b09a5a']],
+      halo: '220,170,70', star: ['#fff8dc', '#ffb62e'], starGlow: '#ffd54a' }
+  };
+  var curTheme = THEMES.classic;
+
   /* ---------- 工具 ---------- */
   function rand(a, b) { return a + Math.random() * (b - a); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-  /* ---------- 生成树粒子 ---------- */
-  var foliage = [];   // 绿色针叶
-  var lights = [];    // 彩色灯串
-  var trunkPts = [];  // 树干
-  (function buildTree() {
+  /* ---------- 树体元素（按主题重建） ---------- */
+  var foliage = [], lights = [], trunkPts = [], balls = [], gifts = [];
+  function buildTree(theme) {
+    foliage = []; lights = []; trunkPts = []; balls = []; gifts = [];
     var i, t, a, r, y;
     for (i = 0; i < 2600; i++) {
       t = Math.pow(Math.random(), 0.8);             // 高度比例 0(顶)→1(底)
@@ -194,19 +296,18 @@
       y = t * TREE_H + local * 8;
       var shade = Math.random();
       var col;
-      if (shade < 0.06) col = '#eaf6ff';            // 少量积雪针叶
-      else if (local > 0.82) col = shade < 0.5 ? '#4cc06d' : '#3fa860'; // 层边缘更亮
-      else col = shade < 0.45 ? '#175c31' : (shade < 0.8 ? '#237a44' : '#2e8b4f');
+      if (shade < 0.06) col = theme.snow;           // 少量积雪针叶
+      else if (local > 0.82) col = theme.edge[shade < 0.5 ? 0 : 1]; // 层边缘更亮
+      else col = theme.foliage[shade < 0.45 ? 0 : (shade < 0.8 ? 1 : 2)];
       foliage.push({ x: r * Math.cos(a), y: y, z: r * Math.sin(a), c: col, s: rand(1.4, 3.4), tw: Math.random() * 6.28 });
     }
-    // 螺旋灯串
-    var palette = ['#ffd54a', '#ff6b6b', '#6bc5ff', '#ff9de2', '#fff3b0'];
+    // 双螺旋灯串
     for (i = 0; i < 240; i++) {
       t = (i % 120) / 120;
-      a = t * Math.PI * 10 + (i < 120 ? 0 : Math.PI);   // 双螺旋灯串
+      a = t * Math.PI * 10 + (i < 120 ? 0 : Math.PI);
       r = (0.1 + 0.9 * t) * TREE_R * 1.06;
       y = (0.05 + t * 0.93) * TREE_H;
-      lights.push({ x: r * Math.cos(a), y: y, z: r * Math.sin(a), pi: i % palette.length, ph: Math.random() * 6.28, palette: palette });
+      lights.push({ x: r * Math.cos(a), y: y, z: r * Math.sin(a), pi: i % theme.lights.length, ph: Math.random() * 6.28 });
     }
     // 树干（棕色圆柱点）
     for (i = 0; i < 90; i++) {
@@ -215,67 +316,76 @@
       y = TREE_H + rand(0, 66);
       trunkPts.push({ x: r * Math.cos(a), y: y, z: r * Math.sin(a), c: Math.random() < .5 ? '#6b4226' : '#7d5233', s: rand(2.5, 4.5) });
     }
-  })();
-
-  /* ---------- 彩球装饰 ---------- */
-  var balls = [];
-  (function buildBalls() {
-    var cols = [
-      ['#ff5252', '#8e1c1c'], ['#ffd166', '#9a6b12'], ['#5aa9ff', '#1c4c8e'],
-      ['#ff8fab', '#a12c4e'], ['#c0f0ff', '#3a7d94'], ['#e6b3ff', '#6a2c8e']
-    ];
-    for (var i = 0; i < 46; i++) {
-      var t = rand(0.15, 0.97), a = Math.random() * Math.PI * 2;
-      var r = t * TREE_R * rand(0.95, 1.12);
-      var c = cols[i % cols.length];
+    // 彩球
+    for (i = 0; i < 46; i++) {
+      t = rand(0.15, 0.97); a = Math.random() * Math.PI * 2;
+      r = t * TREE_R * rand(0.95, 1.12);
+      var c = theme.balls[i % theme.balls.length];
       balls.push({ x: r * Math.cos(a), y: t * TREE_H, z: r * Math.sin(a), r: rand(8, 13), hi: c[0], lo: c[1] });
     }
-  })();
-
-  /* ---------- 树下礼物盒 ---------- */
-  var gifts = [];
-  (function buildGifts() {
-    var cols = [['#d94f4f', '#ffd54a'], ['#3f7fd9', '#ffffff'], ['#e6a23c', '#c9403a'], ['#8e5ad9', '#ffd54a'], ['#2e9e6b', '#ff8fab']];
-    for (var i = 0; i < 5; i++) {
-      var a = i / 5 * Math.PI * 2 + 0.5;
-      var r = rand(75, 135);
-      var c = cols[i];
-      gifts.push({ x: r * Math.cos(a), y: TREE_H + 44 + rand(-6, 10), z: r * Math.sin(a), w: rand(32, 48), h: rand(26, 38), body: c[0], ribbon: c[1] });
+    // 树下礼物盒
+    var gcols = [['#d94f4f', '#ffd54a'], ['#3f7fd9', '#ffffff'], ['#e6a23c', '#c9403a'], ['#8e5ad9', '#ffd54a'], ['#2e9e6b', '#ff8fab']];
+    for (i = 0; i < 5; i++) {
+      a = i / 5 * Math.PI * 2 + 0.5;
+      r = rand(75, 135);
+      var gc = gcols[i];
+      gifts.push({ x: r * Math.cos(a), y: TREE_H + 44 + rand(-6, 10), z: r * Math.sin(a), w: rand(32, 48), h: rand(26, 38), body: gc[0], ribbon: gc[1] });
     }
-  })();
+  }
 
-  /* ---------- 祝福卡片 ---------- */
-  var LS_KEY = 'xmasTreeCards_v2';
-  var cards = [];
-  var cardImgs = {};   // id -> Image 对象（照片卡）
+  /* ---------- 我的圣诞树（本地存储，多人各自独立） ---------- */
+  var TREES_KEY = 'xmasTrees_v1';
+  var trees = [], activeTree = null;
+  var cards = [];      // 指向当前树的卡片
+  var cardImgs = {};   // 卡片 id -> Image 对象（照片卡）
 
-  function defaultCards() {
+  function defaultCards(prefix) {
+    var p = prefix || ('c' + Date.now());
     return [
-      { id: 'c1', type: 'text', text: '圣诞快乐🎄', ang: 0.4, t: 0.35 },
-      { id: 'c2', type: 'text', text: 'Merry Christmas!', ang: 1.7, t: 0.5 },
-      { id: 'c3', type: 'text', text: '愿新年胜旧年✨', ang: 2.9, t: 0.65 },
-      { id: 'c4', type: 'text', text: '平安喜乐❤️', ang: 4.1, t: 0.78 },
-      { id: 'c5', type: 'text', text: '好运连连🍀', ang: 5.3, t: 0.9 }
+      { id: p + '-1', type: 'text', text: '圣诞快乐🎄', ang: 0.4, t: 0.35 },
+      { id: p + '-2', type: 'text', text: 'Merry Christmas!', ang: 1.7, t: 0.5 },
+      { id: p + '-3', type: 'text', text: '愿新年胜旧年✨', ang: 2.9, t: 0.65 },
+      { id: p + '-4', type: 'text', text: '平安喜乐❤️', ang: 4.1, t: 0.78 },
+      { id: p + '-5', type: 'text', text: '好运连连🍀', ang: 5.3, t: 0.9 }
     ];
-  }
-  function loadCards() {
-    try {
-      var raw = localStorage.getItem(LS_KEY);
-      if (raw) { cards = JSON.parse(raw); if (!Array.isArray(cards) || !cards.length) cards = defaultCards(); }
-      else cards = defaultCards();
-    } catch (e) { cards = defaultCards(); }
-    cards.forEach(function (c) { if (c.type === 'photo' && c.img) preloadCardImg(c); });
-  }
-  function saveCards() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify(cards)); }
-    catch (e) { toast('照片太大，本地保存失败（本次仍可用）'); }
   }
   function preloadCardImg(c) {
     var im = new Image();
     im.onload = function () { cardImgs[c.id] = im; };
     im.src = c.img;
   }
-  loadCards();
+  function loadTrees() {
+    var activeId = null;
+    try {
+      var raw = localStorage.getItem(TREES_KEY);
+      if (raw) { var d = JSON.parse(raw); trees = d.trees || []; activeId = d.activeId; }
+    } catch (e) { trees = []; }
+    if (!trees.length) {
+      // 兼容旧版单树卡片数据
+      var oldCards = null;
+      try { var r2 = localStorage.getItem('xmasTreeCards_v2'); if (r2) oldCards = JSON.parse(r2); } catch (e) {}
+      trees = [{ id: 't' + Date.now(), name: '', theme: 'classic',
+        cards: (Array.isArray(oldCards) && oldCards.length) ? oldCards : defaultCards('c') }];
+    }
+    activeTree = trees[0];
+    for (var i = 0; i < trees.length; i++) if (trees[i].id === activeId) activeTree = trees[i];
+    cards = activeTree.cards;
+    cards.forEach(function (c) { if (c.type === 'photo' && c.img) preloadCardImg(c); });
+  }
+  function saveTrees() {
+    try { localStorage.setItem(TREES_KEY, JSON.stringify({ trees: trees, activeId: activeTree.id })); }
+    catch (e) { toast('本地存储空间不足，照片可能无法保存'); }
+  }
+  function applyTree() {
+    curTheme = THEMES[activeTree.theme] || THEMES.classic;
+    buildTree(curTheme);
+    cards = activeTree.cards;
+    cards.forEach(function (c) { if (c.type === 'photo' && c.img && !cardImgs[c.id]) preloadCardImg(c); });
+    document.getElementById('mainTitle').textContent =
+      activeTree.name ? ('🎄 ' + activeTree.name + ' 的圣诞树 🎄') : '🎄 Merry Christmas 🎄';
+  }
+  loadTrees();
+  applyTree();
 
   /* ---------- 背景：星星 / 流星 / 雪花 ---------- */
   var stars = [], flakes = [], meteors = [];
@@ -423,12 +533,12 @@
     ctx.save(); ctx.translate(ground.x, ground.y); ctx.scale(1, 0.32);
     ctx.beginPath(); ctx.arc(0, 0, gr, 0, 6.283); ctx.fill(); ctx.restore();
 
-    /* --- 树体柔和光晕 --- */
+    /* --- 树体柔和光晕（随主题变色） --- */
     var midP = project(0, TREE_H * 0.5, 0);
     var halo = ctx.createRadialGradient(midP.x, midP.y, 20, midP.x, midP.y, TREE_H * 0.75 * view.zoom);
-    halo.addColorStop(0, 'rgba(80,180,110,0.16)');
-    halo.addColorStop(0.6, 'rgba(50,120,80,0.07)');
-    halo.addColorStop(1, 'rgba(50,120,80,0)');
+    halo.addColorStop(0, 'rgba(' + curTheme.halo + ',0.16)');
+    halo.addColorStop(0.6, 'rgba(' + curTheme.halo + ',0.07)');
+    halo.addColorStop(1, 'rgba(' + curTheme.halo + ',0)');
     ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
 
     /* --- 组装 3D 渲染列表（按深度排序） --- */
@@ -474,7 +584,7 @@
 
     /* --- 逐项绘制 --- */
     cardRects = [];
-    var lightCols = ['#ffd54a', '#ff6b6b', '#6bc5ff', '#ff9de2', '#fff3b0'];
+    var lightCols = curTheme.lights;
     for (i = 0; i < items.length; i++) {
       var it = items[i], p = it.p, o = it.o;
       var depthDim = clamp(1 - (p.z + 220) / 900, 0.35, 1);
@@ -553,13 +663,13 @@
         ctx.restore();
         cardRects.push({ x: kx, y: ky, w: cw, h: chh, z: p.z, card: o });
 
-      } else if (it.k === 4) {    // 树顶大星星
+      } else if (it.k === 4) {    // 树顶大星星（随主题变色）
         var sr = 26 * p.p * (1 + 0.08 * Math.sin(time * 2.4));
         ctx.globalAlpha = 1;
         ctx.save();
-        ctx.shadowColor = '#ffd54a'; ctx.shadowBlur = 26;
+        ctx.shadowColor = curTheme.starGlow; ctx.shadowBlur = 26;
         var sg = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, sr);
-        sg.addColorStop(0, '#fff8dc'); sg.addColorStop(1, '#ffb62e');
+        sg.addColorStop(0, curTheme.star[0]); sg.addColorStop(1, curTheme.star[1]);
         ctx.fillStyle = sg;
         starPath(p.x, p.y, sr, sr * 0.45, 5); ctx.fill();
         ctx.restore();
@@ -699,7 +809,7 @@
     openModal(c, true);
   };
 
-  /* ---------- 弹窗逻辑 ---------- */
+  /* ---------- 卡片编辑弹窗 ---------- */
   var mask = document.getElementById('mask');
   var panelTitle = document.getElementById('panelTitle');
   var tabText = document.getElementById('tabText'), tabPhoto = document.getElementById('tabPhoto');
@@ -807,7 +917,7 @@
       editingCard.text = '';
       preloadCardImg(editingCard);
     }
-    saveCards();
+    saveTrees();
     closeModal(false);
     toast('已挂到圣诞树上 🎄');
   };
@@ -817,9 +927,104 @@
     var idx = cards.indexOf(editingCard);
     if (idx >= 0) cards.splice(idx, 1);
     delete cardImgs[editingCard.id];
-    saveCards();
+    saveTrees();
     closeModal(false);
     toast('卡片已取下');
+  };
+
+  /* ---------- 创建我的圣诞树弹窗 ---------- */
+  var treeMask = document.getElementById('treeMask');
+  var treeName = document.getElementById('treeName');
+  var treeList = document.getElementById('treeList');
+  var selTheme = 'classic';
+  var swatches = Array.prototype.slice.call(document.querySelectorAll('.swatch'));
+
+  swatches.forEach(function (sw) {
+    sw.onclick = function () {
+      selTheme = sw.getAttribute('data-theme');
+      swatches.forEach(function (x) { x.classList.toggle('on', x === sw); });
+    };
+  });
+
+  function renderTreeList() {
+    treeList.innerHTML = '';
+    trees.forEach(function (t) {
+      var row = document.createElement('div');
+      row.className = 'treeRow';
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = (THEMES[t.theme] || THEMES.classic).dot;
+      var nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = (t.name || '未命名') + ' 的树';
+      row.appendChild(dot); row.appendChild(nm);
+      if (t === activeTree) {
+        var cur = document.createElement('span');
+        cur.className = 'cur';
+        cur.textContent = '✓ 当前';
+        row.appendChild(cur);
+      } else {
+        var sw = document.createElement('button');
+        sw.className = 'sw';
+        sw.textContent = '切换';
+        sw.onclick = function () {
+          activeTree = t;
+          applyTree();
+          saveTrees();
+          renderTreeList();
+          toast('已切换到「' + (t.name || '未命名') + '」的圣诞树 🎄');
+        };
+        row.appendChild(sw);
+      }
+      var rm = document.createElement('button');
+      rm.className = 'rm';
+      rm.textContent = '删除';
+      rm.onclick = function () {
+        if (trees.length <= 1) { toast('至少保留一棵圣诞树哦'); return; }
+        var idx = trees.indexOf(t);
+        if (idx >= 0) trees.splice(idx, 1);
+        if (activeTree === t) { activeTree = trees[0]; applyTree(); }
+        saveTrees();
+        renderTreeList();
+        toast('已删除这棵圣诞树');
+      };
+      row.appendChild(rm);
+      treeList.appendChild(row);
+    });
+  }
+
+  function openTreeModal() {
+    modalOpen = true;
+    treeName.value = '';
+    selTheme = 'classic';
+    swatches.forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-theme') === 'classic'); });
+    renderTreeList();
+    treeMask.classList.add('show');
+    setTimeout(function () { treeName.focus(); }, 120);
+  }
+  function closeTreeModal() {
+    treeMask.classList.remove('show');
+    modalOpen = false;
+  }
+
+  document.getElementById('myTreeBtn').onclick = openTreeModal;
+  document.getElementById('closeTreeBtn').onclick = closeTreeModal;
+  treeMask.addEventListener('click', function (e) { if (e.target === treeMask) closeTreeModal(); });
+
+  document.getElementById('createTreeBtn').onclick = function () {
+    var name = treeName.value.trim() || '我的';
+    var t = {
+      id: 't' + Date.now(),
+      name: name,
+      theme: selTheme,
+      cards: defaultCards('c' + Date.now())
+    };
+    trees.push(t);
+    activeTree = t;
+    applyTree();
+    saveTrees();
+    closeTreeModal();
+    toast('「' + name + '」的圣诞树已生成 🎄');
   };
 
   /* ---------- toast ---------- */
