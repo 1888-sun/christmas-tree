@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>一树星光 · A Tree of Starlight</title>
-<meta name="description" content="一树星光 —— 用金线勾勒的圣诞树，挂满 29 帧江湖影像。落雪、灯火与高清放大，都在这里。">
-<meta name="theme-color" content="#061310">
+<meta name="description" content="一树星光 —— 一棵永不停转的 3D 圣诞树，挂满 29 帧江湖影像。点击照片即可高清放大，落雪与灯火都已点亮。">
+<meta name="theme-color" content="#04121a">
 <meta property="og:title" content="一树星光 · A Tree of Starlight">
-<meta property="og:description" content="把江湖里的每一次亮相，挂成今夜的星光。29 张高清照片，点击即可放大珍藏。">
+<meta property="og:description" content="一棵永不停转的 3D 圣诞树，29 帧江湖影像挂在枝头。点击照片即可高清放大。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://1888-sun.github.io/christmas-tree/">
 <meta property="og:site_name" content="一树星光">
@@ -20,7 +20,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23081714'/%3E%3Cpath d='M32 8l5.6 15.9L54 28l-13 10 4.8 17L32 45.5 18.2 55 23 38 10 28l16.4-4.1z' fill='%23f1d08f'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/photos/thumb/01.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="assets/vendor/three.module.min.js">
 <style>
 /* ===== 字体 ===== */
 @font-face{font-family:'Cormorant Garamond';src:url('assets/fonts/cormorant.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -30,7 +31,7 @@
 
 /* ===== 基础 ===== */
 :root{
-  --bg:#061310;
+  --bg:#04121a;
   --ink:#f7f0e1;
   --muted:rgba(242,234,216,.66);
   --faint:rgba(247,240,225,.42);
@@ -44,157 +45,84 @@
   --ease:cubic-bezier(.22,.8,.22,1);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;touch-action:none}
 body.lb-open{overflow:hidden}
 button{font:inherit;color:inherit}
-a{color:inherit}
 img{max-width:100%}
 ::selection{background:rgba(241,208,143,.3);color:#fffaf0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
-/* ===== 背景 ===== */
-.bg{position:fixed;inset:0;z-index:-3;background:
-  radial-gradient(ellipse 72% 68% at 72% 46%,rgba(25,95,76,.52) 0%,rgba(14,58,48,.25) 37%,transparent 68%),
-  radial-gradient(ellipse 48% 54% at 10% 6%,rgba(170,125,62,.15),transparent 68%),
-  radial-gradient(ellipse 50% 48% at 94% 92%,rgba(112,31,42,.24),transparent 70%),
-  linear-gradient(155deg,#081b17 0%,#061310 48%,#030d0b 100%)}
-.bg::before{content:"";position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 42%,rgba(0,0,0,.48) 100%);pointer-events:none}
-.sky-stars{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
-.sky-star{position:absolute;border-radius:50%;background:#fff4d8;box-shadow:0 0 6px rgba(255,226,166,.7);animation:twinkle var(--dur,4s) ease-in-out var(--td,0s) infinite alternate}
+/* ===== 舞台背景 ===== */
+.scene-bg{position:fixed;inset:0;z-index:0;background:
+  radial-gradient(ellipse 62% 72% at 54% 46%,rgba(24,102,86,.46) 0%,rgba(10,46,50,.24) 42%,transparent 72%),
+  radial-gradient(ellipse 46% 56% at 82% 18%,rgba(46,78,138,.24),transparent 68%),
+  radial-gradient(ellipse 70% 40% at 50% 108%,rgba(20,60,70,.50),transparent 72%),
+  linear-gradient(180deg,#020a12 0%,#04141c 44%,#030f12 100%)}
+.scene-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 40%,rgba(0,0,0,.5) 100%);pointer-events:none}
+#treeCanvas{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.4s ease;outline:none}
+#treeCanvas.ready{opacity:1}
+#treeCanvas.dragging{cursor:grabbing!important}
+#treeCanvas:focus-visible{outline:1px solid rgba(241,208,143,.35);outline-offset:-8px}
 #snowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none;opacity:1;transition:opacity .6s ease}
 #snowCanvas.off{opacity:0}
 
 /* ===== 顶栏 ===== */
-.topbar{position:absolute;top:0;left:0;right:0;z-index:50;height:88px;padding:0 clamp(20px,4.5vw,72px);display:flex;align-items:center;justify-content:space-between}
-.brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);font-family:var(--display);letter-spacing:.24em;font-size:15px;line-height:1}
-.brand svg{width:16px;height:16px;color:var(--gold);filter:drop-shadow(0 0 6px rgba(241,208,143,.55))}
-.brand em{font-style:normal;color:var(--faint);letter-spacing:.16em;margin-left:5px}
-.nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,30px)}
-.nav-link,.snow-toggle{background:none;border:0;text-decoration:none;color:var(--muted);font-family:var(--sans);font-size:12px;letter-spacing:.17em;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 0;transition:color .25s ease}
-.nav-link:hover,.snow-toggle:hover{color:var(--ink)}
-.nav-link:focus-visible,.snow-toggle:focus-visible,.brand:focus-visible{outline:1px solid var(--gold);outline-offset:6px;border-radius:2px}
-.nav-link .count{font-family:var(--display);font-size:16px;letter-spacing:.02em;color:var(--gold);line-height:1}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:55;height:84px;padding:0 clamp(20px,4.4vw,68px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink);font-family:var(--song);letter-spacing:.26em;font-size:15px;line-height:1;pointer-events:auto;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.brand svg{width:15px;height:15px;color:var(--gold);filter:drop-shadow(0 0 6px rgba(241,208,143,.65))}
+.brand em{font-family:var(--display);font-style:normal;color:var(--faint);letter-spacing:.18em;margin-left:3px;font-size:13px}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,30px);pointer-events:auto}
+.nav-note{display:inline-flex;align-items:baseline;gap:7px;font-size:12px;letter-spacing:.17em;color:var(--muted);text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.nav-note b{font-family:var(--display);font-size:18px;font-weight:400;letter-spacing:.02em;color:var(--gold);line-height:1}
+.snow-toggle{background:none;border:0;color:var(--muted);font-family:var(--sans);font-size:12px;letter-spacing:.17em;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 0;transition:color .25s ease}
+.snow-toggle:hover{color:var(--ink)}
+.snow-toggle:focus-visible{outline:1px solid var(--gold);outline-offset:6px;border-radius:2px}
 .snow-toggle .state{font-family:var(--display);font-size:12px;letter-spacing:.1em;color:var(--gold);border:1px solid var(--gold-line);border-radius:99px;padding:2px 9px 1px;min-width:38px;text-align:center;transition:background .25s,color .25s,border-color .25s}
 .snow-toggle[aria-pressed="false"] .state{color:var(--faint);background:rgba(255,255,255,.03)}
 .snow-toggle .flake-ico{width:13px;height:13px;color:var(--gold);transition:transform .6s var(--ease),opacity .3s}
 .snow-toggle[aria-pressed="false"] .flake-ico{opacity:.45;transform:rotate(60deg) scale(.9)}
 
-/* ===== 首屏 ===== */
-.hero{position:relative;z-index:5;min-height:100svh;max-width:1680px;margin:0 auto;padding:clamp(74px,9.2vh,102px) clamp(20px,5vw,80px) 16px;display:grid;grid-template-columns:minmax(290px,.68fr) minmax(0,1.46fr);gap:clamp(6px,2.2vw,40px);align-items:center}
-.hero-copy{position:relative;z-index:6;align-self:center;padding-left:clamp(0px,2.2vw,34px)}
-.eyebrow{display:flex;align-items:center;gap:14px;margin:0 0 clamp(20px,3.4vh,36px);font-family:var(--display);font-size:13px;letter-spacing:.34em;color:var(--gold);text-transform:uppercase;line-height:1.4}
+/* ===== 左侧文案 ===== */
+.stage-copy{position:fixed;z-index:20;left:clamp(28px,5.8vw,100px);top:50%;transform:translateY(-45%);max-width:min(31vw,430px);pointer-events:none;text-shadow:0 2px 24px rgba(0,0,0,.5)}
+.eyebrow{display:flex;align-items:center;gap:14px;margin:0 0 clamp(16px,2.8vh,30px);font-family:var(--display);font-size:13px;letter-spacing:.34em;color:var(--gold);text-transform:uppercase;line-height:1.4}
 .eyebrow::before{content:"";width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));flex:none}
-.hero h1{position:relative;margin:0;font-family:var(--song);font-weight:400;font-size:clamp(78px,9.4vw,150px);line-height:1.04;letter-spacing:.07em;color:var(--ink);width:max-content}
-.hero h1 .line{display:block;overflow:hidden;padding:0 .04em .08em .02em;margin-bottom:-.08em}
-.hero h1 .line span{display:inline-block;animation:riseIn 1.3s var(--ease) both;animation-delay:calc(var(--ld,0)*.13s + .12s)}
-.hero h1 .line:nth-child(2) span{background:linear-gradient(118deg,#fff9ea 4%,#f5d99d 48%,#d2a663 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 32px rgba(243,205,134,.16))}
-.title-spark{position:absolute;left:calc(100% + .08em);top:.22em;width:auto;height:.3em;color:var(--gold);filter:drop-shadow(0 0 12px rgba(244,210,145,.65));animation:sparkPulse 3.8s ease-in-out infinite;pointer-events:none}
-.en-title{font-family:var(--display);font-weight:400;font-style:italic;font-size:clamp(21px,2.05vw,29px);letter-spacing:.085em;color:rgba(247,240,225,.86);margin:15px 0 0;line-height:1.3}
-.lead{margin:clamp(22px,3.4vh,36px) 0 0;font-family:var(--song);font-weight:400;font-size:clamp(15px,1.25vw,18px);letter-spacing:.13em;line-height:2.05;color:rgba(247,240,225,.76)}
-.hero-meta{display:flex;align-items:center;gap:15px;margin-top:26px;font-size:12px;letter-spacing:.15em;color:rgba(247,240,225,.5)}
-.hero-meta b{font-family:var(--display);font-size:22px;font-weight:400;color:var(--gold);letter-spacing:.02em;margin-right:3px;line-height:1}
-.hero-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.55;flex:none}
-.scroll-cue{display:inline-flex;align-items:center;gap:13px;margin-top:clamp(30px,5.6vh,58px);font-size:11.5px;letter-spacing:.2em;color:rgba(247,240,225,.46);text-decoration:none;transition:color .3s ease}
-.scroll-cue:hover{color:var(--ink)}
-.scroll-cue .arrow{width:29px;height:29px;border:1px solid var(--gold-line);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:12px;animation:bob 2.8s ease-in-out infinite;transition:background .3s,border-color .3s}
-.scroll-cue:hover .arrow{background:rgba(241,208,143,.1);border-color:rgba(241,208,143,.5)}
-.eyebrow,.en-title,.lead,.hero-meta,.scroll-cue{animation:fadeUp 1.05s var(--ease) both;animation-delay:calc(var(--hd,0)*.1s + .42s)}
+.stage-copy h1{margin:0;font-family:var(--song);font-weight:400;font-size:clamp(62px,6.7vw,112px);line-height:1.06;letter-spacing:.08em;color:var(--ink);width:max-content}
+.stage-copy h1 span{display:block}
+.stage-copy h1 .gold{background:linear-gradient(118deg,#fff9ea 4%,#f5d99d 46%,#d2a663 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 32px rgba(243,205,134,.18))}
+.en-title{font-family:var(--display);font-weight:400;font-style:italic;font-size:clamp(20px,1.9vw,27px);letter-spacing:.085em;color:rgba(247,240,225,.86);margin:14px 0 0;line-height:1.3}
+.lead{margin:clamp(18px,3vh,32px) 0 0;font-family:var(--song);font-weight:400;font-size:clamp(15px,1.22vw,18px);letter-spacing:.13em;line-height:2.05;color:rgba(247,240,225,.76)}
+.copy-meta{display:flex;align-items:center;gap:12px;margin:22px 0 0;font-size:12px;letter-spacing:.15em;color:rgba(247,240,225,.5)}
+.copy-meta b{font-family:var(--display);font-size:22px;font-weight:400;color:var(--gold);letter-spacing:.02em;line-height:1}
+.copy-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.55;flex:none}
+.eyebrow,.stage-copy h1,.en-title,.lead,.copy-meta{animation:fadeUp 1s var(--ease) both}
+.eyebrow{animation-delay:.5s}.stage-copy h1{animation-delay:.2s}.en-title{animation-delay:.62s}.lead{animation-delay:.74s}.copy-meta{animation-delay:.86s}
 
-.hero-visual{position:relative;z-index:5;width:100%;max-width:min(840px,clamp(600px,calc((100svh - 128px) * .918),840px));margin:0 auto;animation:heroIn 1.5s var(--ease) both;animation-delay:.18s}
-.visual-parallax{position:relative;transform:translate3d(calc(var(--mx,0)*7px),calc(var(--my,0)*5px),0);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-.halo{position:absolute;left:50%;top:47%;width:88%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(241,208,143,.09);box-shadow:0 0 110px rgba(34,106,85,.2),inset 0 0 120px rgba(32,98,79,.13);pointer-events:none}
-.halo::before{content:"";position:absolute;inset:8%;border-radius:50%;border:1px dashed rgba(241,208,143,.12);animation:slowSpin 140s linear infinite}
-.halo::after{content:"";position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,rgba(241,208,143,.09) 0%,rgba(52,132,106,.07) 42%,transparent 70%);filter:blur(10px)}
-.tree-stage{position:relative;z-index:2;width:100%;aspect-ratio:900/980;container-type:inline-size}
-.tree-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
-.tree-caption{margin:2px 0 0;text-align:center;font-family:var(--display);font-style:italic;letter-spacing:.16em;font-size:14px;color:rgba(247,240,225,.42);position:relative;z-index:4}
+/* ===== 底部提示 ===== */
+.interact-hint{position:fixed;z-index:25;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:12px;padding:0 8px;font-size:11px;letter-spacing:.18em;color:rgba(247,240,225,.52);white-space:nowrap;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.75);animation:fadeUp 1s var(--ease) .9s both}
+.interact-hint .dot{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.6;flex:none}
+.interact-hint .live{display:inline-flex;align-items:center;gap:7px;color:rgba(241,208,143,.84)}
+.interact-hint .live i{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(241,208,143,.9);animation:pulse 2.4s ease-in-out infinite;flex:none}
+.interact-hint .touch-hint{display:none}
 
-/* ===== 树上照片挂饰 ===== */
-.ornament{position:absolute;left:calc(var(--x) * 100% / 900);top:calc(var(--y) * 100% / 980);width:clamp(33px,calc(var(--fw) * 1cqw / 9),72px);margin:0;padding:0;border:0;background:none;cursor:zoom-in;z-index:calc(8 + var(--row,0));transform:translateX(-50%) rotate(var(--rot));transform-origin:50% 0;animation:ornamentIn .95s var(--ease) both;animation-delay:var(--d,1.4s);-webkit-appearance:none;appearance:none;touch-action:manipulation}
-.ornament::after{content:"";position:absolute;inset:-7px -6px -5px;border-radius:8px}
-.sway{display:block;position:relative;transform-origin:50% 0;animation:swing var(--swing,6.8s) ease-in-out infinite alternate;animation-delay:var(--swdelay,0s)}
-.thread{display:block;width:1px;height:calc(var(--len) * 1cqw / 9);margin:0 auto;background:linear-gradient(to bottom,rgba(243,214,156,.9),rgba(243,214,156,.46));box-shadow:0 0 3px rgba(243,214,156,.3)}
-.bow{position:absolute;left:50%;top:calc(var(--len) * 1cqw / 9 - .5px);width:11px;height:7px;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
-.bow::before,.bow::after{content:"";position:absolute;top:0;width:7px;height:6px;border:1.4px solid var(--ribbon,#cf5a52);border-radius:65% 35% 55% 45%/60% 55% 45% 40%;background:rgba(190,66,63,.28);box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.bow::before{left:-4px;transform:rotate(-28deg)}
-.bow::after{right:-4px;transform:rotate(28deg) scaleX(-1)}
-.bow i{position:absolute;left:50%;top:50%;width:3.5px;height:3.5px;border-radius:50%;background:#f4d28e;transform:translate(-50%,-50%);z-index:2;box-shadow:0 0 4px rgba(247,205,135,.8)}
-.frame{position:relative;display:block;width:100%;padding:4.8%;background:linear-gradient(145deg,#fbf0d8 0%,#d8b274 48%,#f2ddb5 100%);border-radius:4%/3%;box-shadow:0 5px 14px rgba(0,0,0,.56),0 1px 0 rgba(255,255,255,.4) inset;transform-origin:50% 25%;transition:transform .4s var(--ease),box-shadow .4s var(--ease);-webkit-user-drag:none}
-.frame-inner{display:block;position:relative;overflow:hidden;border-radius:2.2%/1.7%;background:#0a0c10;aspect-ratio:var(--ar,0.6)}
-.frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.ornament.crop-tall .frame img{object-position:center 28%}
-.frame-shine{position:absolute;inset:4.8%;border-radius:2.2%/1.7%;background:linear-gradient(112deg,rgba(255,255,255,.2) 0%,transparent 30%,transparent 72%,rgba(255,231,184,.14) 100%);opacity:.7;pointer-events:none;transition:opacity .3s}
-.frame-rim{position:absolute;inset:4.8%;border-radius:2.2%/1.7%;box-shadow:inset 0 0 0 1px rgba(255,244,220,.28),inset 0 -10px 16px rgba(0,0,0,.2);pointer-events:none}
-.zoom-hint{position:absolute;right:-6%;top:-6%;width:16px;height:16px;border-radius:50%;background:#0a1e19;border:1px solid rgba(241,208,143,.6);color:var(--gold);display:grid;place-items:center;font-family:var(--sans);font-size:11px;line-height:1;opacity:0;transform:scale(.55);transition:opacity .25s,transform .25s var(--ease);pointer-events:none;z-index:3}
-.ornament:hover,.ornament:focus-visible{z-index:32}
-.ornament:hover .frame,.ornament:focus-visible .frame{transform:translateY(-2px) scale(1.2);box-shadow:0 13px 28px rgba(0,0,0,.62),0 0 0 1px rgba(255,235,190,.4),0 0 28px rgba(244,205,132,.34)}
-.ornament:hover .frame-shine,.ornament:focus-visible .frame-shine{opacity:1}
-.ornament:hover .zoom-hint,.ornament:focus-visible .zoom-hint{opacity:1;transform:scale(1)}
-.ornament:focus-visible{outline:none}
-.ornament:focus-visible .frame{outline:1.5px solid var(--gold);outline-offset:3px}
-.ornament.ribbon-gold{--ribbon:#e2bd77}
-.ornament.ribbon-green{--ribbon:#69ad90}
-.ornament.ribbon-rose{--ribbon:#d7868b}
-
-/* ===== SVG 树线稿动效 ===== */
-.tree-art .garland-base{fill:none;stroke:rgba(241,208,143,.58);stroke-width:1.05;stroke-linecap:round}
-.tree-art .garland-bulbs{fill:none;stroke-linecap:round;stroke-width:5.6;filter:url(#glow)}
-.tree-art .garland-bulbs.gold{stroke:#ffe3a6;stroke-dasharray:.1 56}
-.tree-art .garland-bulbs.red{stroke:#e16e61;stroke-dasharray:.1 56;stroke-dashoffset:-28}
-.tree-art .tree-lines path{fill:none;stroke:url(#goldLine);stroke-linecap:round;stroke-linejoin:round}
-.tree-art .tier{stroke-width:1.8}
-.tree-art .tier-back{stroke-width:1.15;opacity:.72}
-.tree-art .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:drawLine 2.3s cubic-bezier(.25,.75,.2,1) forwards;animation-delay:var(--d,.15s)}
-.tree-art .branch{stroke-width:.82;opacity:0;animation:lineFade 1.4s ease forwards;animation-delay:var(--d,1s)}
-.tree-art .needle{stroke-width:.8;opacity:0;animation:lineFade 1.2s ease forwards;animation-delay:var(--d,1.2s)}
-.tree-art .spine{stroke-width:1;opacity:0;animation:lineFade 1.6s ease forwards;animation-delay:1s}
-.tree-art .ground-line{opacity:0;animation:lineFade 1.4s ease forwards;animation-delay:1.8s}
-.tree-art .top-star{animation:starIn 1.25s var(--ease) both;animation-delay:.28s;transform-origin:450px 73px}
-.tree-art .star-glow{animation:starPulse 4.6s ease-in-out infinite}
-.tree-art .star-rays line{stroke:#f1d08f;stroke-width:1.05;stroke-linecap:round;opacity:.55;animation:rayPulse 3.8s ease-in-out infinite alternate}
-.tree-art .orn-svg{animation:lineFade 1.2s ease both;animation-delay:calc(var(--od,0)*.055s + 1.35s)}
-.tree-art .twinkle{animation:twinkle 3.3s ease-in-out var(--td,0s) infinite alternate;transform-box:fill-box;transform-origin:center}
-
-/* ===== 映像长廊 ===== */
-.gallery{position:relative;z-index:6;max-width:1600px;margin:0 auto;padding:clamp(68px,10vh,130px) clamp(20px,5vw,80px) clamp(60px,8vh,100px)}
-.gallery-head{display:flex;align-items:flex-end;justify-content:space-between;gap:36px;padding-bottom:clamp(24px,3.4vh,36px);margin-bottom:clamp(28px,4.2vh,48px);border-bottom:1px solid rgba(241,208,143,.14)}
-.section-eyebrow{display:flex;align-items:center;gap:12px;margin:0;font-family:var(--display);font-size:12px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase;line-height:1.4}
-.section-eyebrow::before{content:"";width:30px;height:1px;background:var(--gold);opacity:.65}
-.gallery h2{font-family:var(--song);font-weight:400;font-size:clamp(34px,4.1vw,60px);letter-spacing:.085em;line-height:1.28;margin:15px 0 0;color:var(--ink)}
-.gallery-desc{margin:15px 0 0;max-width:560px;color:var(--muted);font-size:13.5px;letter-spacing:.07em;line-height:1.95}
-.gallery-count{flex:none;text-align:right;padding-bottom:4px}
-.gallery-count b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(56px,5.2vw,82px);line-height:.82;color:var(--gold);letter-spacing:.01em}
-.gallery-count span{display:block;margin-top:10px;font-family:var(--display);letter-spacing:.32em;font-size:11.5px;color:var(--faint);padding-left:.32em}
-.masonry{columns:6;column-gap:clamp(10px,1.3vw,18px)}
-.memory-card{position:relative;display:block;width:100%;aspect-ratio:var(--ar,0.6);margin:0 0 clamp(10px,1.3vw,18px);padding:0;border:1px solid rgba(241,208,143,.15);border-radius:7px;overflow:hidden;background:#091914;cursor:zoom-in;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;-webkit-appearance:none;appearance:none;text-align:left;transition:border-color .35s ease,box-shadow .35s ease}
-.memory-card img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .75s var(--ease),filter .5s ease;user-select:none;-webkit-user-drag:none}
-.memory-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(3,12,10,.82) 0%,rgba(3,12,10,.12) 38%,transparent 65%,rgba(3,12,10,.14) 100%);opacity:.86;transition:opacity .35s ease;pointer-events:none}
-.memory-no{position:absolute;left:12px;bottom:9px;font-family:var(--display);font-size:19px;letter-spacing:.08em;line-height:1;color:#fff3d9;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none}
-.memory-action{position:absolute;right:10px;bottom:9px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px 4px;border:1px solid rgba(241,208,143,.46);border-radius:999px;background:rgba(6,20,17,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:10px;letter-spacing:.14em;line-height:1.2;color:var(--gold-bright);opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s var(--ease);pointer-events:none}
-.memory-card:hover,.memory-card:focus-visible{border-color:rgba(241,208,143,.62);box-shadow:0 14px 34px rgba(0,0,0,.42),0 0 24px rgba(241,208,143,.09);outline:none;z-index:2}
-.memory-card:hover img,.memory-card:focus-visible img{transform:scale(1.055);filter:brightness(1.07)}
-.memory-card:hover .memory-shade,.memory-card:focus-visible .memory-shade{opacity:1}
-.memory-card:hover .memory-action,.memory-card:focus-visible .memory-action{opacity:1;transform:none}
-.memory-card:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px}
-.reveal-ready .memory-card{opacity:0}
-.reveal-ready .memory-card.in{animation:cardIn .85s var(--ease) both;animation-delay:calc(var(--gi) * 32ms)}
-
-/* ===== 页尾 ===== */
-.footer{position:relative;z-index:6;padding:10px 20px 54px;text-align:center}
-.footer-inner{max-width:980px;margin:0 auto;padding-top:clamp(42px,6vh,64px);border-top:1px solid rgba(241,208,143,.14)}
-.footer-script{margin:0;font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(52px,7.4vw,102px);line-height:1.02;letter-spacing:.01em;background:linear-gradient(102deg,#fff7e7 8%,#efd092 52%,#bd9058 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(241,208,143,.12))}
-.footer-cn{margin:24px 0 0;font-family:var(--song);font-size:15px;letter-spacing:.28em;color:rgba(247,240,225,.74);text-indent:.28em}
-.footer-meta{margin-top:34px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 22px;font-family:var(--display);font-size:11.5px;letter-spacing:.22em;color:rgba(247,240,225,.36);text-transform:uppercase}
-.footer-meta .dot{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.45}
-.back-top{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:rgba(247,240,225,.56);letter-spacing:.16em;font-family:var(--sans);font-size:11.5px;transition:color .25s ease}
-.back-top:hover{color:var(--gold)}
-.back-top:focus-visible{outline:1px solid var(--gold);outline-offset:5px;border-radius:2px}
+/* ===== 载入层 ===== */
+.loader{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:
+  radial-gradient(ellipse 60% 64% at 50% 46%,rgba(22,92,78,.45) 0%,rgba(8,38,42,.3) 44%,transparent 72%),
+  linear-gradient(180deg,#020a12,#04151b 52%,#030f12);opacity:1;visibility:visible;transition:opacity .95s ease .1s,visibility 0s linear 1.05s}
+.loader.done{opacity:0;visibility:hidden;pointer-events:none}
+.loader-star{width:46px;height:46px;color:var(--gold);filter:drop-shadow(0 0 18px rgba(241,208,143,.7));animation:loaderPulse 2.2s ease-in-out infinite}
+.loader-star svg{display:block;width:100%;height:100%}
+.loader-title{margin:18px 0 0;font-family:var(--song);font-weight:400;font-size:26px;letter-spacing:.36em;text-indent:.36em;color:var(--ink)}
+.loader-sub{margin:11px 0 0;font-size:11px;letter-spacing:.24em;color:rgba(247,240,225,.5);text-indent:.24em;min-height:18px}
+.loader-bar{width:170px;height:1px;margin-top:22px;background:rgba(241,208,143,.16);overflow:hidden;position:relative}
+.loader-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(241,208,143,.2),var(--gold));transition:width .3s ease}
+.fallback{display:none;position:fixed;inset:0;z-index:95;padding:32px;background:#04121a;place-items:center;text-align:center}
+body.no-webgl .fallback{display:grid}
+.fallback p{max-width:440px;margin:0;font-family:var(--song);font-size:16px;letter-spacing:.12em;line-height:2.1;color:rgba(247,240,225,.82)}
 
 /* ===== 高清查看器 ===== */
-.lightbox{position:fixed;inset:0;z-index:100;display:grid;grid-template-rows:auto 1fr auto;background:rgba(2,8,7,.955);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .36s ease,visibility .36s ease}
+.lightbox{position:fixed;inset:0;z-index:100;display:grid;grid-template-rows:auto 1fr auto;background:rgba(2,8,7,.955);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .36s ease,visibility .36s ease;touch-action:none}
 .lightbox.open{opacity:1;visibility:visible;pointer-events:auto}
 .lb-top{position:relative;z-index:7;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:66px;padding:12px clamp(16px,3.6vw,42px)}
 .lb-brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-size:11.5px;letter-spacing:.28em;color:rgba(247,240,225,.58);white-space:nowrap}
@@ -239,80 +167,31 @@ img{max-width:100%}
 .lb-hint{margin:0;font-size:10.5px;letter-spacing:.16em;color:rgba(247,240,225,.36);line-height:1.5;text-align:center}
 
 /* ===== 动效 ===== */
-@keyframes riseIn{from{opacity:0;transform:translateY(108%) rotate(2.5deg)}to{opacity:1;transform:none}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@keyframes heroIn{from{opacity:0;transform:translateY(20px) scale(.986)}to{opacity:1;transform:none}}
-@keyframes ornamentIn{from{opacity:0;transform:translateX(-50%) translateY(-14px) rotate(var(--rot))}to{opacity:1;transform:translateX(-50%) translateY(0) rotate(var(--rot))}}
-@keyframes swing{from{transform:rotate(-1.7deg)}to{transform:rotate(1.7deg)}}
-@keyframes drawLine{to{stroke-dashoffset:0}}
-@keyframes lineFade{from{opacity:0}to{opacity:1}}
-@keyframes starIn{from{opacity:0;transform:scale(.4) rotate(-35deg)}to{opacity:1;transform:none}}
-@keyframes starPulse{0%,100%{opacity:.65;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
-@keyframes rayPulse{from{opacity:.26}to{opacity:.72}}
-@keyframes sparkPulse{0%,100%{opacity:.65;transform:scale(.88) rotate(0deg)}50%{opacity:1;transform:scale(1.08) rotate(12deg)}}
-@keyframes twinkle{from{opacity:.18;transform:scale(.8)}to{opacity:1;transform:scale(1.08)}}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-@keyframes slowSpin{to{transform:rotate(360deg)}}
+@keyframes loaderPulse{0%,100%{transform:scale(.92) rotate(0deg);opacity:.72}50%{transform:scale(1.06) rotate(8deg);opacity:1}}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.12)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
 /* ===== 响应式 ===== */
-@media (max-width:1450px){.masonry{columns:5}}
-@media (max-width:1200px){
-  .masonry{columns:4}
-  .hero{grid-template-columns:minmax(270px,.72fr) minmax(0,1.28fr)}
-}
 @media (max-width:900px){
-  .topbar{height:72px}
-  .hero{grid-template-columns:1fr;gap:4px;min-height:auto;padding:82px clamp(18px,5vw,44px) 24px;text-align:center}
-  .hero-copy{display:flex;flex-direction:column;align-items:center;padding-left:0}
-  .eyebrow{margin-bottom:13px;font-size:12px;letter-spacing:.3em;justify-content:center}
-  .eyebrow::before{width:28px}
-  .hero h1{display:flex;justify-content:center;align-items:flex-start;width:auto;font-size:clamp(62px,15.5vw,108px);line-height:1.08;gap:.05em}
-  .hero h1 .line{display:inline-block;overflow:visible;padding-bottom:.04em;margin-bottom:0}
-  .title-spark{left:auto;right:-.55em;top:.08em;height:.28em}
-  .en-title{margin-top:8px;font-size:clamp(20px,4.6vw,27px)}
-  .lead{margin-top:15px;font-size:15px;line-height:1.95}
-  .hero-meta{margin-top:14px;font-size:11.5px}
-  .scroll-cue{display:none}
-  .hero-visual{max-width:690px;margin-top:2px}
-  .halo{top:46%;width:92%}
-  .tree-caption{font-size:12.5px;margin-top:0}
-  .gallery{padding-left:clamp(18px,5vw,44px);padding-right:clamp(18px,5vw,44px)}
-  .gallery-head{gap:22px}
-  .gallery-count b{font-size:56px}
-}
-@media (max-width:860px){.masonry{columns:3}}
-@media (max-width:640px){
-  .topbar{padding:0 18px}
-  .brand{font-size:13px;letter-spacing:.2em}
+  .topbar{height:64px;padding:0 18px}
+  .brand{font-size:13px;letter-spacing:.2em;gap:8px}
   .brand svg{width:14px;height:14px}
-  .nav{gap:15px}
-  .nav-link,.snow-toggle{font-size:11px;letter-spacing:.12em;gap:6px}
-  .nav-link .count{font-size:15px}
+  .brand em{font-size:11.5px;letter-spacing:.12em}
+  .nav{gap:14px}
+  .nav-note{display:none}
+  .snow-toggle{font-size:11px;letter-spacing:.12em;gap:6px}
   .snow-toggle .state{padding:2px 7px 1px;min-width:34px}
-  .hero{padding-left:14px;padding-right:14px}
-  .hero-copy{padding-left:6px;padding-right:6px}
-  .hero h1{font-size:clamp(58px,17vw,86px);letter-spacing:.06em;gap:.04em}
-  .title-spark{right:-.55em}
+  .stage-copy{left:50%;top:clamp(68px,9vh,92px);transform:translateX(-50%);width:92%;max-width:none;text-align:center}
+  .eyebrow{display:none}
+  .stage-copy h1{display:flex;justify-content:center;align-items:baseline;gap:.14em;width:auto;font-size:clamp(36px,9.4vw,60px);letter-spacing:.09em;line-height:1.16}
+  .en-title{margin-top:3px;font-size:clamp(16px,3.8vw,22px);letter-spacing:.09em}
+  .lead{margin-top:8px;font-size:12.5px;letter-spacing:.11em;line-height:1.8}
   .lead br{display:none}
-  .lead{letter-spacing:.09em}
-  .hero-meta{gap:10px;letter-spacing:.1em}
-  .hero-visual{max-width:560px;margin-top:8px}
-  .tree-stage{aspect-ratio:900/1240}
-  .tree-caption{font-size:11.5px;letter-spacing:.12em;margin-bottom:4px}
-  .ornament{left:calc(var(--mx,var(--x)) * 100% / 900);top:calc(var(--my,var(--y)) * 100% / 1240);width:clamp(33px,calc(var(--fw) * 1cqw / 9 * 1.03),72px)}
-  .frame-inner{aspect-ratio:var(--ar-m,var(--ar))}
-  .ornament:hover .frame,.ornament:focus-visible .frame{transform:translateY(-1px) scale(1.13)}
-  .gallery{padding-left:16px;padding-right:16px}
-  .gallery-head{flex-direction:column;align-items:flex-start;gap:18px}
-  .gallery-count{display:flex;align-items:baseline;gap:12px;text-align:left;padding:0}
-  .gallery-count b{font-size:46px;line-height:1}
-  .gallery-count span{margin-top:0;font-size:10.5px}
-  .gallery h2{font-size:clamp(30px,8vw,40px);letter-spacing:.055em;line-height:1.32}
-  .gallery-desc{font-size:13px}
-  .footer-cn{font-size:13.5px;letter-spacing:.2em;text-indent:.2em}
-  .footer-meta{font-size:10.5px;letter-spacing:.16em;gap:10px 14px;margin-top:26px}
+  .copy-meta{display:none}
+  .interact-hint{bottom:calc(15px + env(safe-area-inset-bottom));font-size:10.5px;letter-spacing:.13em;gap:9px}
+  .interact-hint .desktop-hint{display:none}
+  .interact-hint .touch-hint{display:inline}
   .lb-top{min-height:56px;padding:8px 14px}
   .lb-brand{font-size:10.5px;letter-spacing:.2em}
   .lb-brand-extra{display:none}
@@ -330,990 +209,77 @@ img{max-width:100%}
   .lb-controls output{min-width:48px;font-size:13px}
   .lb-hint{display:none}
 }
-@media (max-width:560px){
-  .masonry{columns:2;column-gap:9px}
-  .memory-card{margin-bottom:9px;border-radius:6px}
-  .memory-no{left:9px;bottom:7px;font-size:17px}
-  .memory-action{right:7px;bottom:7px;padding:4px 8px 3px;font-size:9px}
-}
 @media (max-width:380px){
   .brand em{display:none}
-  .hero h1{font-size:58px}
-  .nav-link span:first-child{display:none}
+  .stage-copy h1{font-size:34px}
   .lb-controls .text-btn{padding:0 7px}
   .lb-controls output{min-width:42px}
 }
+@media (max-height:540px) and (orientation:landscape){
+  .stage-copy{left:22px;top:50%;transform:translateY(-48%);max-width:38vw;text-align:left}
+  .stage-copy h1{display:block;font-size:38px;line-height:1.08;width:max-content}
+  .stage-copy h1 span{display:block}
+  .eyebrow,.lead,.copy-meta{display:none}
+  .en-title{font-size:15px;margin-top:4px}
+  .topbar{height:52px}
+  .interact-hint{bottom:8px;font-size:9.5px}
+}
 @media (hover:none){
-  .memory-action{opacity:1;transform:none;padding:4px 8px 3px}
-  .memory-action .act-text{display:none}
-  .zoom-hint{display:none}
+  .interact-hint{pointer-events:none}
 }
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-  .tree-art .draw{stroke-dashoffset:0}
-  .tree-art .branch,.tree-art .needle,.tree-art .spine,.tree-art .ground-line,.tree-art .orn-svg,.tree-art .top-star{opacity:1}
-  .reveal-ready .memory-card{opacity:1}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
 }
 </style>
+<script type="importmap">
+{ "imports": { "three": "./assets/vendor/three.module.min.js" } }
+</script>
 </head>
 <body>
-<a class="sr-only" href="#gallery">跳到映像长廊</a>
-
-<!-- ===== 背景层 ===== -->
-<div class="bg" aria-hidden="true"></div>
-<div class="sky-stars" id="skyStars" aria-hidden="true"></div>
+<div class="scene-bg" aria-hidden="true"></div>
+<canvas id="treeCanvas" tabindex="0" role="application" aria-label="一棵缓缓旋转的 3D 圣诞树，树上挂着 29 张人物照片。拖动可旋转，点击照片可放大查看，方向键也可旋转。"></canvas>
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
 <!-- ===== 顶栏 ===== -->
 <header class="topbar">
-  <a class="brand" href="#top" aria-label="一树星光 · 回到树顶">
+  <div class="brand" aria-label="一树星光">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c.55 5.4 3.9 9.1 10.2 10.2-6.3 1.1-9.65 4.8-10.2 10.2C11.45 16.8 8.1 13.1 1.8 12 8.1 10.9 11.45 7.2 12 1.8Z" fill="currentColor"/></svg>
-    <span>NOËL <em>· 2026</em></span>
-  </a>
-  <nav class="nav" aria-label="页面导航">
+    <span>一树星光</span><em>NOËL · 2026</em>
+  </div>
+  <nav class="nav" aria-label="页面选项">
+    <span class="nav-note"><b>29</b> 帧影像</span>
     <button class="snow-toggle" id="snowToggle" type="button" aria-pressed="true" aria-label="切换落雪效果">
-      <svg class="flake-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 5.2 9.7 3M12 5.2 14.3 3M12 18.8l-2.3 2.2M12 18.8l2.3 2.2M5.8 9.6l-3-.6M5.8 14.4l-3 .6M18.2 9.6l3-.6M18.2 14.4l3 .6"/></svg>
+      <svg class="flake-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 5.2 9.4 3M12 5.2 14.6 3M12 18.8l-2.6 2.2M12 18.8l2.6 2.2"/></svg>
       <span>落雪</span><span class="state" id="snowState">ON</span>
     </button>
-    <a class="nav-link" href="#gallery"><span>映像</span><span class="count">29</span></a>
   </nav>
 </header>
 
-<main id="top">
-  <!-- ===== 首屏：一树星光 ===== -->
-  <section class="hero" aria-labelledby="heroTitle">
-    <div class="hero-copy">
-      <p class="eyebrow" style="--hd:0">25 · December · 2026</p>
-      <h1 id="heroTitle">
-        <span class="line"><span style="--ld:0">一树</span></span>
-        <span class="line"><span style="--ld:1">星光</span><svg class="title-spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2c1 9.6 6.4 16.3 18 18-11.6 1.7-17 8.4-18 18-1-9.6-6.4-16.3-18-18C13.6 18.3 19 11.6 20 2Z" fill="currentColor"/></svg></span>
-      </h1>
-      <p class="en-title" style="--hd:1">A Tree of Starlight</p>
-      <p class="lead" style="--hd:2">把江湖里的每一次亮相，<br>挂成今夜的星光。</p>
-      <div class="hero-meta" style="--hd:3" aria-label="共 29 张照片，点击可放大">
-        <span><b>29</b> 帧影像</span><i class="sep" aria-hidden="true"></i><span>点击照片 · 放大珍藏</span>
-      </div>
-      <a class="scroll-cue" href="#gallery" style="--hd:4"><span class="arrow" aria-hidden="true">↓</span><span>向下，拾起满地星光</span></a>
-    </div>
+<!-- ===== 文案 ===== -->
+<section class="stage-copy" aria-label="页面标题">
+  <p class="eyebrow">25 · DECEMBER · 2026</p>
+  <h1><span>一树</span><span class="gold">星光</span></h1>
+  <p class="en-title">A Tree of Starlight</p>
+  <p class="lead">把江湖里的每一次亮相，<br>挂成今夜的星光。</p>
+  <p class="copy-meta"><b>29</b> 帧影像<span class="sep" aria-hidden="true"></span>点击照片 · 放大珍藏</p>
+</section>
 
-    <div class="hero-visual">
-      <div class="visual-parallax" id="visualParallax">
-        <div class="halo" aria-hidden="true"></div>
-        <div class="tree-stage" id="treeStage" role="group" aria-label="挂满 29 张照片的线稿圣诞树">
-          <svg class="tree-art" viewBox="0 0 900 980" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-  
-    <defs>
-      <linearGradient id="goldLine" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff8e5"/><stop offset=".36" stop-color="#f5d99f"/>
-        <stop offset=".72" stop-color="#e4bd79"/><stop offset="1" stop-color="#b8dcc7"/>
-      </linearGradient>
-      <linearGradient id="treeFill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#1b4a3c"/><stop offset=".42" stop-color="#0f352b"/><stop offset="1" stop-color="#071e19"/>
-      </linearGradient>
-      <radialGradient id="treeSheen" cx=".38" cy=".26" r=".76">
-        <stop offset="0" stop-color="#8ed9b7" stop-opacity=".26"/><stop offset=".5" stop-color="#469e82" stop-opacity=".08"/><stop offset="1" stop-color="#061a16" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="treeGlow" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#4aa185" stop-opacity=".5"/><stop offset="1" stop-color="#1d6654" stop-opacity=".22"/>
-      </linearGradient>
-      <radialGradient id="groundShadow" cx=".5" cy=".5" r=".5">
-        <stop offset="0" stop-color="#010706" stop-opacity=".8"/><stop offset=".6" stop-color="#010706" stop-opacity=".38"/><stop offset="1" stop-color="#010706" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="starFill" cx=".36" cy=".28" r=".82">
-        <stop offset="0" stop-color="#fffdf2"/><stop offset=".34" stop-color="#ffe8ae"/><stop offset=".72" stop-color="#efb659"/><stop offset="1" stop-color="#a86b2c"/>
-      </radialGradient>
-      <radialGradient id="starHalo" cx=".5" cy=".5" r=".5">
-        <stop offset="0" stop-color="#ffe4a1" stop-opacity=".55"/><stop offset=".48" stop-color="#f3c36f" stop-opacity=".16"/><stop offset="1" stop-color="#f3c36f" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="gRed" cx=".34" cy=".28" r=".82"><stop offset="0" stop-color="#ffb09f"/><stop offset=".42" stop-color="#d34a4c"/><stop offset=".82" stop-color="#8a222b"/><stop offset="1" stop-color="#4c1018"/></radialGradient>
-      <radialGradient id="gGold" cx=".34" cy=".28" r=".82"><stop offset="0" stop-color="#fff8d8"/><stop offset=".42" stop-color="#edc26f"/><stop offset=".82" stop-color="#b27b35"/><stop offset="1" stop-color="#6d4320"/></radialGradient>
-      <radialGradient id="gEmerald" cx=".34" cy=".28" r=".82"><stop offset="0" stop-color="#b9efd8"/><stop offset=".42" stop-color="#3d9a7e"/><stop offset=".82" stop-color="#1a5d4c"/><stop offset="1" stop-color="#0a2d27"/></radialGradient>
-      <radialGradient id="gPearl" cx=".34" cy=".28" r=".82"><stop offset="0" stop-color="#fffdf6"/><stop offset=".42" stop-color="#ebdec9"/><stop offset=".82" stop-color="#b3a086"/><stop offset="1" stop-color="#6d5e4d"/></radialGradient>
-      <radialGradient id="gWine" cx=".34" cy=".28" r=".82"><stop offset="0" stop-color="#f1a9ba"/><stop offset=".42" stop-color="#a53a5a"/><stop offset=".82" stop-color="#661d38"/><stop offset="1" stop-color="#35101f"/></radialGradient>
-      <radialGradient id="gBlue" cx=".34" cy=".28" r=".82"><stop offset="0" stop-color="#c6e2ff"/><stop offset=".42" stop-color="#4d88c8"/><stop offset=".82" stop-color="#234b80"/><stop offset="1" stop-color="#102544"/></radialGradient>
-      <linearGradient id="gGiftRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9e2d36"/><stop offset="1" stop-color="#4a1119"/></linearGradient>
-      <linearGradient id="gGiftGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a7460"/><stop offset="1" stop-color="#0e342b"/></linearGradient>
-      <linearGradient id="gGiftCream" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9c9a3"/><stop offset="1" stop-color="#9a634d"/></linearGradient>
-      <linearGradient id="gGiftBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#356b82"/><stop offset="1" stop-color="#132f3f"/></linearGradient>
-      <filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <filter id="miniGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <filter id="starGlowF" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="20"/></filter>
-      <g id="orn-b-red">
-          <rect x="-4" y="-11" width="8" height="5.2" rx="1.5" fill="#e9c380" stroke="#fff0cb" stroke-width=".6"/>
-          <circle cx="0" cy="2" r="12" fill="url(#gRed)" stroke="rgba(255,244,216,.42)" stroke-width=".6"/>
-          <ellipse cx="-4.2" cy="-2.2" rx="2.7" ry="4.2" fill="#fff" opacity=".42" transform="rotate(26 -4.2 -2.2)"/>
-          <path d="M-5.2 8.6 Q0 12.2 5.2 8.6" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="1.1" stroke-linecap="round"/>
-        </g><g id="orn-b-gold">
-          <rect x="-4" y="-11" width="8" height="5.2" rx="1.5" fill="#e9c380" stroke="#fff0cb" stroke-width=".6"/>
-          <circle cx="0" cy="2" r="12" fill="url(#gGold)" stroke="rgba(255,244,216,.42)" stroke-width=".6"/>
-          <ellipse cx="-4.2" cy="-2.2" rx="2.7" ry="4.2" fill="#fff" opacity=".42" transform="rotate(26 -4.2 -2.2)"/>
-          <path d="M-5.2 8.6 Q0 12.2 5.2 8.6" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="1.1" stroke-linecap="round"/>
-        </g><g id="orn-b-emerald">
-          <rect x="-4" y="-11" width="8" height="5.2" rx="1.5" fill="#e9c380" stroke="#fff0cb" stroke-width=".6"/>
-          <circle cx="0" cy="2" r="12" fill="url(#gEmerald)" stroke="rgba(255,244,216,.42)" stroke-width=".6"/>
-          <ellipse cx="-4.2" cy="-2.2" rx="2.7" ry="4.2" fill="#fff" opacity=".42" transform="rotate(26 -4.2 -2.2)"/>
-          <path d="M-5.2 8.6 Q0 12.2 5.2 8.6" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="1.1" stroke-linecap="round"/>
-        </g><g id="orn-b-pearl">
-          <rect x="-4" y="-11" width="8" height="5.2" rx="1.5" fill="#e9c380" stroke="#fff0cb" stroke-width=".6"/>
-          <circle cx="0" cy="2" r="12" fill="url(#gPearl)" stroke="rgba(255,244,216,.42)" stroke-width=".6"/>
-          <ellipse cx="-4.2" cy="-2.2" rx="2.7" ry="4.2" fill="#fff" opacity=".42" transform="rotate(26 -4.2 -2.2)"/>
-          <path d="M-5.2 8.6 Q0 12.2 5.2 8.6" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="1.1" stroke-linecap="round"/>
-        </g><g id="orn-b-wine">
-          <rect x="-4" y="-11" width="8" height="5.2" rx="1.5" fill="#e9c380" stroke="#fff0cb" stroke-width=".6"/>
-          <circle cx="0" cy="2" r="12" fill="url(#gWine)" stroke="rgba(255,244,216,.42)" stroke-width=".6"/>
-          <ellipse cx="-4.2" cy="-2.2" rx="2.7" ry="4.2" fill="#fff" opacity=".42" transform="rotate(26 -4.2 -2.2)"/>
-          <path d="M-5.2 8.6 Q0 12.2 5.2 8.6" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="1.1" stroke-linecap="round"/>
-        </g><g id="orn-b-blue">
-          <rect x="-4" y="-11" width="8" height="5.2" rx="1.5" fill="#e9c380" stroke="#fff0cb" stroke-width=".6"/>
-          <circle cx="0" cy="2" r="12" fill="url(#gBlue)" stroke="rgba(255,244,216,.42)" stroke-width=".6"/>
-          <ellipse cx="-4.2" cy="-2.2" rx="2.7" ry="4.2" fill="#fff" opacity=".42" transform="rotate(26 -4.2 -2.2)"/>
-          <path d="M-5.2 8.6 Q0 12.2 5.2 8.6" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="1.1" stroke-linecap="round"/>
-        </g>
-        <g id="orn-bell">
-          <rect x="-4" y="-9.5" width="8" height="5" rx="1.5" fill="#e9c380" stroke="#fff0cb" stroke-width=".6"/>
-          <path d="M-10 9 C-12 2 -9 -6 0 -7 C9 -6 12 2 10 9 Z" fill="url(#gGold)" stroke="#fff0c9" stroke-width=".8"/>
-          <rect x="-11" y="8" width="22" height="3.2" rx="1.6" fill="#f7d590"/>
-          <circle cy="13" r="3.2" fill="#c98a3f"/>
-          <path d="M0 -7 C-4 -14 -10 -11 -8 -7 C-7 -5 -3 -5 0 -7 C4 -14 10 -11 8 -7 C7 -5 3 -5 0 -7 Z" fill="#b73b3d" stroke="#e77a6f" stroke-width=".6"/>
-        </g>
-        <g id="orn-star">
-          <path d="M0.00 -11.50 L2.82 -3.88 L10.94 -3.55 L4.57 1.48 L6.76 9.30 L0.00 4.80 L-6.76 9.30 L-4.57 1.48 L-10.94 -3.55 L-2.82 -3.88 Z" fill="url(#gGold)" stroke="#fff0c8" stroke-width=".7"/>
-          <path d="M0.00 -5.20 L1.23 -1.70 L4.95 -1.61 L2.00 0.65 L3.06 4.21 L0.00 2.10 L-3.06 4.21 L-2.00 0.65 L-4.95 -1.61 L-1.23 -1.70 Z" fill="#fff8dc" opacity=".55"/>
-        </g>
-        <g id="orn-snow" fill="none" stroke="#f8e9c9" stroke-width="1.15" stroke-linecap="round">
-          <line x1="0" y1="-12" x2="0" y2="12"/><line x1="-10.4" y1="-6" x2="10.4" y2="6"/><line x1="-10.4" y1="6" x2="10.4" y2="-6"/>
-          <path d="M0 -12l-2.8 2.8M0 -12l2.8 2.8M0 12l-2.8-2.8M0 12l2.8-2.8M10.4 -6l-3.8.3M10.4 -6l-.6 3.8M-10.4 6l3.8-.3M-10.4 6l.6-3.8M10.4 6l-3.8-.3M10.4 6l-.6-3.8M-10.4 -6l3.8.3M-10.4 -6l.6 3.8"/>
-          <circle r="1.6" fill="#f8e9c9" stroke="none"/>
-        </g>
-        <g id="orn-candy">
-          <path d="M-4.5 13 L-4.5 -2 A4.5 4.5 0 0 1 4.5 -2 L4.5 4" fill="none" stroke="#c94747" stroke-width="5.8" stroke-linecap="round"/>
-          <path d="M-4.5 13 L-4.5 -2 A4.5 4.5 0 0 1 4.5 -2 L4.5 4" fill="none" stroke="#fff4e3" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="3.1 4"/>
-        </g>
-        <g id="orn-bow">
-          <path d="M0 0 C-8 -14 -27 -13 -23 0 C-20 10 -8 7 0 0 Z" fill="#b9323a" stroke="#f19b8f" stroke-width=".9"/>
-          <path d="M0 0 C8 -14 27 -13 23 0 C20 10 8 7 0 0 Z" fill="#a92c35" stroke="#f19b8f" stroke-width=".9"/>
-          <path d="M-2 3 C-7 14 -12 20 -17 25 L-7 22 L-4 29 C0 19 2 10 2 3 Z" fill="#9e2832" stroke="#e9877d" stroke-width=".6"/>
-          <path d="M2 3 C7 14 12 20 17 25 L7 22 L4 29 C0 19 -2 10 -2 3 Z" fill="#b2313a" stroke="#e9877d" stroke-width=".6"/>
-          <ellipse cx="0" cy="1" rx="4.5" ry="5.2" fill="#d24a4c" stroke="#ffd2ae" stroke-width=".7"/>
-        </g>
-      </defs>
-  
-    <g class="tree-backdrop">
-      <ellipse cx="450" cy="926" rx="330" ry="24" fill="url(#groundShadow)"/>
-      <circle cx="450" cy="452" r="338" fill="none" stroke="rgba(241,208,143,.085)" stroke-width="1"/>
-      <circle cx="450" cy="452" r="392" fill="none" stroke="rgba(241,208,143,.055)" stroke-width="1" stroke-dasharray="1 10" stroke-linecap="round"/>
-    </g>
-  
-    <g class="tree-cone">
-      <path d="M450 96 L574 258 L648 364 L718 472 L778 588 L828 704 L864 802 L892 878 Q710 902 450 908 Q190 902 8 878 L36 802 L72 704 L122 588 L182 472 L252 364 L326 258 Z" fill="url(#treeGlow)" filter="url(#softBlur)" opacity=".58"/>
-      <path d="M450 106 L560 262 L634 366 L704 474 L764 588 L814 702 L850 800 L878 874 Q710 896 450 902 Q190 896 22 874 L50 800 L86 702 L136 588 L196 474 L266 366 L340 262 Z" fill="url(#treeFill)" opacity=".9"/>
-      <path d="M450 106 L560 262 L634 366 L704 474 L764 588 L814 702 L850 800 L878 874 Q710 896 450 902 Q190 896 22 874 L50 800 L86 702 L136 588 L196 474 L266 366 L340 262 Z" fill="url(#treeSheen)"/>
-    </g>
-  <g class="garland-base"><path d="M358 230 Q450 296 542 230"/><path d="M300 342 Q450 430 600 342"/><path d="M246 466 Q450 574 654 466"/><path d="M194 594 Q450 720 706 594"/><path d="M144 724 Q450 872 756 724"/></g>
-  <g class="tree-lines">
-      <path class="draw spine" pathLength="1" style="--d:1.0s" d="M450 112 C445 320 456 600 450 872"/>
-      <path class="draw tier" pathLength="1" style="--d:0.1s" d="M450 106 C417.0 149.7 359.8 215.2 340.0 262 C355.4 269.0 376.3 271.0 392.8 264.0 C410.4 277.0 430.2 280.0 450 285 C469.4 280.0 488.9 277.0 506.2 264.0 C522.4 271.0 542.9 269.0 558.0 262 C538.6 215.2 482.4 149.7 450 106 Z"/>
-      <path class="draw tier" pathLength="1" style="--d:0.24s" d="M450 188 C394.8 237.8 299.1 312.6 266.0 366 C291.8 373.0 326.7 375.0 354.3 368.0 C383.8 381.0 416.9 384.0 450 391 C482.4 384.0 514.8 381.0 543.6 368.0 C570.6 375.0 604.8 373.0 630.0 366 C597.6 312.6 504.0 237.8 450 188 Z"/>
-      <path class="draw tier" pathLength="1" style="--d:0.38s" d="M450 280 C375.0 334.3 245.0 415.8 200.0 474 C235.0 481.0 282.5 483.0 320.0 476.0 C360.0 489.0 405.0 492.0 450 500 C494.5 492.0 538.9 489.0 578.4 476.0 C615.5 483.0 662.4 481.0 697.0 474 C652.5 415.8 524.1 334.3 450 280 Z"/>
-      <path class="draw tier" pathLength="1" style="--d:0.52s" d="M450 382 C357.6 439.7 197.4 526.2 142.0 588 C185.1 595.0 243.6 597.0 289.8 590.0 C339.1 603.0 394.6 606.0 450 615 C504.9 606.0 559.8 603.0 608.6 590.0 C654.4 597.0 712.3 595.0 755.0 588 C700.1 526.2 541.5 439.7 450 382 Z"/>
-      <path class="draw tier" pathLength="1" style="--d:0.66s" d="M450 490 C343.2 549.4 158.1 638.4 94.0 702 C143.8 709.0 211.5 711.0 264.9 704.0 C321.8 717.0 385.9 720.0 450 730 C513.4 720.0 576.7 717.0 633.0 704.0 C685.8 711.0 752.7 709.0 802.0 702 C738.6 638.4 555.6 549.4 450 490 Z"/>
-      <path class="draw tier" pathLength="1" style="--d:0.8s" d="M450 600 C332.4 656.0 128.6 740.0 58.0 800 C112.9 807.0 187.4 809.0 246.2 802.0 C308.9 815.0 379.4 818.0 450 828 C519.8 818.0 589.7 815.0 651.8 802.0 C710.0 809.0 783.7 807.0 838.0 800 C768.2 740.0 566.4 656.0 450 600 Z"/>
-      <path class="draw tier" pathLength="1" style="--d:0.94s" d="M450 706 C324.0 753.0 105.6 823.6 30.0 874 C88.8 881.0 168.6 883.0 231.6 876.0 C298.8 889.0 374.4 892.0 450 901 C526.3 892.0 602.6 889.0 670.5 876.0 C734.1 883.0 814.6 881.0 874.0 874 C797.7 823.6 577.2 753.0 450 706 Z"/>
-      <path class="branch" style="--d:1.00s" d="M442.0 131.8 C442.7 191.8 430.6 246.6 425.8 267.7"/>
-      <path class="branch" style="--d:1.01s" d="M442.0 133.7 C434.8 191.8 409.5 246.6 399.4 265.9"/>
-      <path class="branch" style="--d:1.02s" d="M442.0 135.6 C426.9 191.8 388.4 246.6 373.0 264.2"/>
-      <path class="branch" style="--d:1.04s" d="M442.0 137.2 C420.3 191.8 370.8 246.6 351.0 262.7"/>
-      <path class="needle" style="--d:1.15s" d="M340.0 262 Q333.0 268.0 328.0 278.0 M340.0 262 Q329.0 263.0 320.0 272.0 M340.0 262 Q337.0 271.0 335.0 283.0"/>
-      <path class="branch" style="--d:1.05s" d="M458.0 131.8 C457.1 191.8 469.0 246.6 473.8 267.7"/>
-      <path class="branch" style="--d:1.06s" d="M458.0 133.7 C464.9 191.8 489.7 246.6 499.7 265.9"/>
-      <path class="branch" style="--d:1.07s" d="M458.0 135.6 C472.7 191.8 510.5 246.6 525.6 264.2"/>
-      <path class="branch" style="--d:1.08s" d="M458.0 137.2 C479.2 191.8 527.8 246.6 547.2 262.7"/>
-      <path class="needle" style="--d:1.15s" d="M558.0 262 Q565.0 268.0 570.0 278.0 M558.0 262 Q569.0 263.0 578.0 272.0 M558.0 262 Q561.0 271.0 563.0 283.0"/>
-      <path class="branch" style="--d:1.10s" d="M442.0 213.8 C437.9 285.9 417.6 347.3 409.5 372.6"/>
-      <path class="branch" style="--d:1.11s" d="M442.0 215.7 C424.6 285.9 382.3 347.3 365.4 370.6"/>
-      <path class="branch" style="--d:1.12s" d="M442.0 217.6 C411.4 285.9 347.0 347.3 321.2 368.5"/>
-      <path class="branch" style="--d:1.13s" d="M442.0 219.2 C400.3 285.9 317.5 347.3 284.4 366.9"/>
-      <path class="needle" style="--d:1.21s" d="M266.0 366 Q259.0 372.0 254.0 382.0 M266.0 366 Q255.0 367.0 246.0 376.0 M266.0 366 Q263.0 375.0 261.0 387.0"/>
-      <path class="branch" style="--d:1.14s" d="M458.0 213.8 C461.9 285.9 481.7 347.3 489.6 372.6"/>
-      <path class="branch" style="--d:1.16s" d="M458.0 215.7 C474.8 285.9 516.2 347.3 532.8 370.6"/>
-      <path class="branch" style="--d:1.17s" d="M458.0 217.6 C487.8 285.9 550.8 347.3 576.0 368.5"/>
-      <path class="branch" style="--d:1.18s" d="M458.0 219.2 C498.6 285.9 579.6 347.3 612.0 366.9"/>
-      <path class="needle" style="--d:1.21s" d="M630.0 366 Q637.0 372.0 642.0 382.0 M630.0 366 Q641.0 367.0 650.0 376.0 M630.0 366 Q633.0 375.0 635.0 387.0"/>
-      <path class="branch" style="--d:1.19s" d="M442.0 305.8 C433.5 386.7 406.0 452.9 395.0 481.1"/>
-      <path class="branch" style="--d:1.20s" d="M442.0 307.7 C415.5 386.7 358.0 452.9 335.0 478.9"/>
-      <path class="branch" style="--d:1.22s" d="M442.0 309.6 C397.5 386.7 310.0 452.9 275.0 476.7"/>
-      <path class="branch" style="--d:1.23s" d="M442.0 311.2 C382.5 386.7 270.0 452.9 225.0 474.9"/>
-      <path class="needle" style="--d:1.27s" d="M200.0 474 Q193.0 480.0 188.0 490.0 M200.0 474 Q189.0 475.0 180.0 484.0 M200.0 474 Q197.0 483.0 195.0 495.0"/>
-      <path class="branch" style="--d:1.24s" d="M458.0 305.8 C466.3 386.7 493.5 452.9 504.3 481.1"/>
-      <path class="branch" style="--d:1.25s" d="M458.0 307.7 C484.1 386.7 540.9 452.9 563.6 478.9"/>
-      <path class="branch" style="--d:1.26s" d="M458.0 309.6 C501.9 386.7 588.3 452.9 622.9 476.7"/>
-      <path class="branch" style="--d:1.28s" d="M458.0 311.2 C516.7 386.7 627.8 452.9 672.3 474.9"/>
-      <path class="needle" style="--d:1.27s" d="M697.0 474 Q704.0 480.0 709.0 490.0 M697.0 474 Q708.0 475.0 717.0 484.0 M697.0 474 Q700.0 483.0 702.0 495.0"/>
-      <path class="branch" style="--d:1.29s" d="M442.0 407.8 C429.7 495.3 395.8 565.1 382.2 595.6"/>
-      <path class="branch" style="--d:1.30s" d="M442.0 409.7 C407.5 495.3 336.7 565.1 308.3 593.3"/>
-      <path class="branch" style="--d:1.31s" d="M442.0 411.6 C385.3 495.3 277.5 565.1 234.4 590.9"/>
-      <path class="branch" style="--d:1.32s" d="M442.0 413.2 C366.8 495.3 228.2 565.1 172.8 589.0"/>
-      <path class="needle" style="--d:1.33s" d="M142.0 588 Q135.0 594.0 130.0 604.0 M142.0 588 Q131.0 589.0 122.0 598.0 M142.0 588 Q139.0 597.0 137.0 609.0"/>
-      <path class="branch" style="--d:1.34s" d="M458.0 407.8 C470.1 495.3 503.7 565.1 517.1 595.6"/>
-      <path class="branch" style="--d:1.35s" d="M458.0 409.7 C492.1 495.3 562.2 565.1 590.3 593.3"/>
-      <path class="branch" style="--d:1.36s" d="M458.0 411.6 C514.0 495.3 620.8 565.1 663.5 590.9"/>
-      <path class="branch" style="--d:1.37s" d="M458.0 413.2 C532.4 495.3 669.6 565.1 724.5 589.0"/>
-      <path class="needle" style="--d:1.33s" d="M755.0 588 Q762.0 594.0 767.0 604.0 M755.0 588 Q766.0 589.0 775.0 598.0 M755.0 588 Q758.0 597.0 760.0 609.0"/>
-      <path class="branch" style="--d:1.38s" d="M442.0 515.8 C426.5 606.6 387.3 678.2 371.7 710.1"/>
-      <path class="branch" style="--d:1.40s" d="M442.0 517.7 C400.9 606.6 319.0 678.2 286.2 707.6"/>
-      <path class="branch" style="--d:1.41s" d="M442.0 519.6 C375.2 606.6 250.6 678.2 200.8 705.1"/>
-      <path class="branch" style="--d:1.42s" d="M442.0 521.2 C353.9 606.6 193.7 678.2 129.6 703.0"/>
-      <path class="needle" style="--d:1.39s" d="M94.0 702 Q87.0 708.0 82.0 718.0 M94.0 702 Q83.0 703.0 74.0 712.0 M94.0 702 Q91.0 711.0 89.0 723.0"/>
-      <path class="branch" style="--d:1.43s" d="M458.0 515.8 C473.2 606.6 512.0 678.2 527.4 710.1"/>
-      <path class="branch" style="--d:1.44s" d="M458.0 517.7 C498.6 606.6 579.5 678.2 611.9 707.6"/>
-      <path class="branch" style="--d:1.46s" d="M458.0 519.6 C523.9 606.6 647.1 678.2 696.4 705.1"/>
-      <path class="branch" style="--d:1.47s" d="M458.0 521.2 C545.0 606.6 703.4 678.2 766.8 703.0"/>
-      <path class="needle" style="--d:1.39s" d="M802.0 702 Q809.0 708.0 814.0 718.0 M802.0 702 Q813.0 703.0 822.0 712.0 M802.0 702 Q805.0 711.0 807.0 723.0"/>
-      <path class="branch" style="--d:1.48s" d="M442.0 625.8 C424.1 710.0 381.0 778.0 363.8 808.1"/>
-      <path class="branch" style="--d:1.49s" d="M442.0 627.7 C395.9 710.0 305.7 778.0 269.7 805.6"/>
-      <path class="branch" style="--d:1.50s" d="M442.0 629.6 C367.7 710.0 230.5 778.0 175.6 803.1"/>
-      <path class="branch" style="--d:1.52s" d="M442.0 631.2 C344.2 710.0 167.8 778.0 97.2 801.0"/>
-      <path class="needle" style="--d:1.45s" d="M58.0 800 Q51.0 806.0 46.0 816.0 M58.0 800 Q47.0 801.0 38.0 810.0 M58.0 800 Q55.0 809.0 53.0 821.0"/>
-      <path class="branch" style="--d:1.53s" d="M458.0 625.8 C475.6 710.0 518.3 778.0 535.4 808.1"/>
-      <path class="branch" style="--d:1.54s" d="M458.0 627.7 C503.5 710.0 592.8 778.0 628.5 805.6"/>
-      <path class="branch" style="--d:1.55s" d="M458.0 629.6 C531.5 710.0 667.3 778.0 721.6 803.1"/>
-      <path class="branch" style="--d:1.56s" d="M458.0 631.2 C554.8 710.0 729.4 778.0 799.2 801.0"/>
-      <path class="needle" style="--d:1.45s" d="M838.0 800 Q845.0 806.0 850.0 816.0 M838.0 800 Q849.0 801.0 858.0 810.0 M838.0 800 Q841.0 809.0 843.0 821.0"/>
-      <path class="branch" style="--d:1.58s" d="M442.0 731.8 C422.3 798.4 376.1 856.8 357.6 881.6"/>
-      <path class="branch" style="--d:1.59s" d="M442.0 733.7 C392.0 798.4 295.4 856.8 256.8 879.3"/>
-      <path class="branch" style="--d:1.60s" d="M442.0 735.6 C361.8 798.4 214.8 856.8 156.0 876.9"/>
-      <path class="branch" style="--d:1.61s" d="M442.0 737.2 C336.6 798.4 147.6 856.8 72.0 875.0"/>
-      <path class="needle" style="--d:1.51s" d="M30.0 874 Q23.0 880.0 18.0 890.0 M30.0 874 Q19.0 875.0 10.0 884.0 M30.0 874 Q27.0 883.0 25.0 895.0"/>
-      <path class="branch" style="--d:1.62s" d="M458.0 731.8 C478.0 798.4 524.6 856.8 543.3 881.6"/>
-      <path class="branch" style="--d:1.64s" d="M458.0 733.7 C508.5 798.4 606.0 856.8 645.0 879.3"/>
-      <path class="branch" style="--d:1.65s" d="M458.0 735.6 C539.0 798.4 687.4 856.8 746.8 876.9"/>
-      <path class="branch" style="--d:1.66s" d="M458.0 737.2 C564.5 798.4 755.3 856.8 831.6 875.0"/>
-      <path class="needle" style="--d:1.51s" d="M874.0 874 Q881.0 880.0 886.0 890.0 M874.0 874 Q885.0 875.0 894.0 884.0 M874.0 874 Q877.0 883.0 879.0 895.0"/>
-      <path class="needle" style="--d:1.3s" d="M450 106 Q440 94 432 86 M450 106 Q460 94 468 86 M450 106 Q450 92 450 80"/>
-      <path class="ground-line" d="M116 922 C260 911 350 924 450 919 C556 913 660 924 784 914" stroke="rgba(247,240,229,.26)" stroke-width="1.15"/>
-  </g>
-  
-    <g class="garland-bulbs gold"><path d="M358 230 Q450 296 542 230"/><path d="M300 342 Q450 430 600 342"/><path d="M246 466 Q450 574 654 466"/><path d="M194 594 Q450 720 706 594"/><path d="M144 724 Q450 872 756 724"/></g>
-    <g class="garland-bulbs red"><path d="M358 230 Q450 296 542 230"/><path d="M300 342 Q450 430 600 342"/><path d="M246 466 Q450 574 654 466"/><path d="M194 594 Q450 720 706 594"/><path d="M144 724 Q450 872 756 724"/></g>
-  
-    <g class="gifts">
-      <!-- 后排左：酒红礼盒 -->
-      <g transform="translate(391 856) rotate(-5)">
-        <rect x="0" y="0" width="55" height="46" rx="3" fill="url(#gGiftRed)" stroke="rgba(255,222,163,.45)" stroke-width=".8"/>
-        <rect x="23.5" y="0" width="8" height="46" fill="#e9c27f" opacity=".9"/>
-        <rect x="0" y="17" width="55" height="7" fill="#f2d193" opacity=".92"/>
-        <path d="M27.5 0 C15 -13 7 -8 11 -1 C14 3 21 2 27.5 0 C40 -13 48 -8 44 -1 C41 3 34 2 27.5 0 Z" fill="none" stroke="#f3cf8c" stroke-width="2"/>
-        <circle cx="27.5" cy="0" r="3.2" fill="#f7d898"/>
-      </g>
-      <!-- 后排中：松绿高礼盒 -->
-      <g transform="translate(438 846) rotate(2.5)">
-        <rect x="0" y="0" width="46" height="54" rx="3" fill="url(#gGiftGreen)" stroke="rgba(255,222,163,.42)" stroke-width=".8"/>
-        <rect x="19" y="0" width="8" height="54" fill="#d9ae68" opacity=".9"/>
-        <rect x="0" y="21" width="46" height="6.5" fill="#efc987" opacity=".92"/>
-        <path d="M23 0 C11 -12 3 -7 7 0 C10 4 17 3 23 0 C35 -12 43 -7 39 0 C36 4 29 3 23 0 Z" fill="none" stroke="#edc885" stroke-width="2"/>
-        <circle cx="23" cy="0" r="3" fill="#f5d496"/>
-        <path d="M18 35 q5 -4 10 0" fill="none" stroke="rgba(255,235,190,.38)" stroke-width="1"/>
-      </g>
-      <!-- 右：奶油粉小礼盒 -->
-      <g transform="translate(484 876) rotate(5)">
-        <rect x="0" y="0" width="40" height="34" rx="3" fill="url(#gGiftCream)" stroke="rgba(255,232,190,.5)" stroke-width=".8"/>
-        <rect x="4" y="0" width="7" height="34" fill="#b84a45" opacity=".9"/>
-        <rect x="27" y="0" width="7" height="34" fill="#b84a45" opacity=".9"/>
-        <rect x="0" y="13" width="40" height="6" fill="#c35850" opacity=".86"/>
-        <path d="M20 0 C12 -10 6 -6 9 0 C11 3 16 2 20 0 C28 -10 34 -6 31 0 C29 3 24 2 20 0 Z" fill="none" stroke="#f2c680" stroke-width="1.8"/>
-      </g>
-      <!-- 前排：雾蓝小礼盒 -->
-      <g transform="translate(407 895) rotate(-1.5)">
-        <rect x="0" y="0" width="54" height="23" rx="3" fill="url(#gGiftBlue)" stroke="rgba(255,222,163,.4)" stroke-width=".8"/>
-        <rect x="23" y="0" width="8" height="23" fill="#eccb8c" opacity=".88"/>
-        <path d="M27 0 C19 -9 13 -5 16 0 C18 3 23 2 27 0 C35 -9 41 -5 38 0 C36 3 31 2 27 0 Z" fill="none" stroke="#b9d7e6" stroke-width="1.8"/>
-      </g>
-    </g>
-  <g class="tree-ornaments">
-      <g class="orn-svg" style="--od:0" opacity="1"><line x1="450" y1="266.0" x2="450" y2="274.0" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(450 286) rotate(0) scale(1.0)"><use href="#orn-b-red"/></g></g>
-      <g class="orn-svg" style="--od:1" opacity="0.95"><line x1="322" y1="252.2" x2="322" y2="272.2" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(322 282) rotate(0) scale(0.82)"><use href="#orn-snow"/></g></g>
-      <g class="orn-svg" style="--od:2" opacity="1"><line x1="584" y1="249.9" x2="584" y2="277.9" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(584 288) rotate(8) scale(0.88)"><use href="#orn-star"/></g></g>
-      <g class="orn-svg" style="--od:3" opacity="1"><line x1="264" y1="358.2" x2="264" y2="376.2" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(264 388) rotate(0) scale(0.98)"><use href="#orn-b-gold"/></g></g>
-      <g class="orn-svg" style="--od:4" opacity="1"><line x1="636" y1="362.0" x2="636" y2="380.0" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(636 392) rotate(0) scale(1.0)"><use href="#orn-b-emerald"/></g></g>
-      <g class="orn-svg" style="--od:5" opacity="1"><line x1="450" y1="443.7" x2="450" y2="459.7" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(450 468) rotate(4) scale(0.92)"><use href="#orn-bell"/></g></g>
-      <g class="orn-svg" style="--od:6" opacity="0.95"><line x1="198" y1="489.2" x2="198" y2="507.2" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(198 518) rotate(0) scale(0.9)"><use href="#orn-snow"/></g></g>
-      <g class="orn-svg" style="--od:7" opacity="1"><line x1="706" y1="491.0" x2="706" y2="505.0" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(706 528) rotate(5) scale(0.96)"><use href="#orn-candy"/></g></g>
-      <g class="orn-svg" style="--od:8" opacity="1"><line x1="166" y1="582.6" x2="166" y2="602.6" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(166 614) rotate(0) scale(0.95)"><use href="#orn-b-red"/></g></g>
-      <g class="orn-svg" style="--od:9" opacity="1"><line x1="740" y1="580.1" x2="740" y2="606.1" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(740 616) rotate(10) scale(0.86)"><use href="#orn-star"/></g></g>
-      <g class="orn-svg" style="--od:10" opacity="1"><line x1="150" y1="689.7" x2="150" y2="705.7" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(150 714) rotate(-4) scale(0.92)"><use href="#orn-bell"/></g></g>
-      <g class="orn-svg" style="--od:11" opacity="1"><line x1="754" y1="686.2" x2="754" y2="702.2" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(754 714) rotate(0) scale(0.98)"><use href="#orn-b-gold"/></g></g>
-      <g class="orn-svg" style="--od:12" opacity="1"><line x1="108" y1="778.7" x2="108" y2="796.7" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(108 808) rotate(0) scale(0.94)"><use href="#orn-b-emerald"/></g></g>
-      <g class="orn-svg" style="--od:13" opacity="0.95"><line x1="794" y1="777.2" x2="794" y2="795.2" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(794 806) rotate(0) scale(0.9)"><use href="#orn-snow"/></g></g>
-      <g class="orn-svg" style="--od:14" opacity="1"><line x1="450" y1="820.2" x2="450" y2="830.2" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(450 846) rotate(0) scale(1.32)"><use href="#orn-bow"/></g></g>
-      <g class="orn-svg" style="--od:15" opacity="1"><line x1="412" y1="864.7" x2="412" y2="870.7" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(412 881) rotate(0) scale(0.86)"><use href="#orn-b-gold"/></g></g>
-      <g class="orn-svg" style="--od:16" opacity="1"><line x1="488" y1="864.7" x2="488" y2="870.7" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(488 881) rotate(0) scale(0.86)"><use href="#orn-b-red"/></g></g>
-      <g class="orn-svg" style="--od:17" opacity="0.9"><g transform="translate(368 150) rotate(12) scale(0.64)"><use href="#orn-star"/></g></g>
-      <g class="orn-svg" style="--od:18" opacity="0.8"><g transform="translate(534 146) rotate(-8) scale(0.55)"><use href="#orn-star"/></g></g>
-      <g class="orn-svg" style="--od:19" opacity="0.85"><line x1="306" y1="166.1" x2="306" y2="178.1" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(306 186) rotate(0) scale(0.66)"><use href="#orn-snow"/></g></g>
-      <g class="orn-svg" style="--od:20" opacity="0.8"><line x1="598" y1="168.8" x2="598" y2="180.8" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(598 188) rotate(0) scale(0.6)"><use href="#orn-snow"/></g></g>
-      <g class="orn-svg" style="--od:21" opacity="1"><line x1="100" y1="880.2" x2="100" y2="890.2" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(100 900) rotate(0) scale(0.82)"><use href="#orn-b-pearl"/></g></g>
-      <g class="orn-svg" style="--od:22" opacity="1"><line x1="814" y1="873.7" x2="814" y2="883.7" stroke="rgba(243,214,156,.68)" stroke-width="1" stroke-linecap="round"/><g transform="translate(814 894) rotate(0) scale(0.86)"><use href="#orn-b-wine"/></g></g>
-  </g>
-  <g class="tree-sparkles">
-      <g class="twinkle" style="--td:0.0s" transform="translate(374 122) scale(0.85)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:0.9s" transform="translate(522 118) scale(0.62)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:1.4s" transform="translate(286 236) scale(0.7)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:0.5s" transform="translate(620 250) scale(0.8)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:1.9s" transform="translate(232 352) scale(0.62)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:0.9s" transform="translate(668 360) scale(0.72)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:2.3s" transform="translate(174 458) scale(0.6)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:0.3s" transform="translate(722 470) scale(0.8)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:1.5s" transform="translate(132 578) scale(0.66)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:2.0s" transform="translate(776 584) scale(0.72)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:0.7s" transform="translate(116 678) scale(0.62)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:1.1s" transform="translate(798 694) scale(0.8)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:2.6s" transform="translate(88 778) scale(0.7)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:1.9s" transform="translate(826 760) scale(0.62)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:0.4s" transform="translate(366 884) scale(0.56)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:1.3s" transform="translate(542 884) scale(0.62)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:1.1s" transform="translate(274 126) scale(0.5)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:2.2s" transform="translate(640 198) scale(0.5)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:0.8s" transform="translate(154 386) scale(0.5)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-      <g class="twinkle" style="--td:1.6s" transform="translate(746 386) scale(0.52)"><path d="M0 -9 Q1.4 -1.4 9 0 Q1.4 1.4 0 9 Q-1.4 1.4 -9 0 Q-1.4 -1.4 0 -9 Z" fill="#ffe7b0"/></g>
-  </g>
-  
-    <g class="top-star">
-      <circle class="star-glow" cx="450" cy="73" r="128" fill="url(#starHalo)"/>
-      <g class="star-rays"><line x1="450.0" y1="15.0" x2="450.0" y2="-35.0" style="animation-delay:0.00s"/>
-      <line x1="476.5" y1="27.1" x2="491.0" y2="2.0" style="animation-delay:0.17s"/>
-      <line x1="500.2" y1="44.0" x2="543.5" y2="19.0" style="animation-delay:0.34s"/>
-      <line x1="503.0" y1="73.0" x2="532.0" y2="73.0" style="animation-delay:0.51s"/>
-      <line x1="500.2" y1="102.0" x2="543.5" y2="127.0" style="animation-delay:0.68s"/>
-      <line x1="476.5" y1="118.9" x2="491.0" y2="144.0" style="animation-delay:0.85s"/>
-      <line x1="450.0" y1="131.0" x2="450.0" y2="181.0" style="animation-delay:1.02s"/>
-      <line x1="423.5" y1="118.9" x2="409.0" y2="144.0" style="animation-delay:1.19s"/>
-      <line x1="399.8" y1="102.0" x2="356.5" y2="127.0" style="animation-delay:1.36s"/>
-      <line x1="397.0" y1="73.0" x2="368.0" y2="73.0" style="animation-delay:1.53s"/>
-      <line x1="399.8" y1="44.0" x2="356.5" y2="19.0" style="animation-delay:1.70s"/>
-      <line x1="423.5" y1="27.1" x2="409.0" y2="2.0" style="animation-delay:1.87s"/></g>
-      <circle cx="450" cy="73" r="58" fill="none" stroke="rgba(255,236,190,.28)" stroke-width=".9" stroke-dasharray="1 7" stroke-linecap="round"/>
-      <path d="M450.00 29.00 L460.87 58.03 L491.85 59.40 L467.59 78.72 L475.86 108.60 L450.00 91.50 L424.14 108.60 L432.41 78.72 L408.15 59.40 L439.13 58.03 Z" fill="url(#starFill)" stroke="#fff5d9" stroke-width="1.6" stroke-linejoin="round" filter="url(#starGlowF)"/>
-      <path d="M450.00 51.00 L455.29 65.72 L470.92 66.20 L458.56 75.78 L462.93 90.80 L450.00 82.00 L437.07 90.80 L441.44 75.78 L429.08 66.20 L444.71 65.72 Z" fill="#fff9e6" opacity=".62"/>
-      <circle cx="442" cy="62" r="4" fill="#fff" opacity=".55"/>
-    </g>
-</svg>
-          <div class="ornaments" id="treePhotos">
-<button class="ornament" type="button" data-index="26" data-thumb="assets/photos/thumb/27.webp" data-full="assets/photos/full/27.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 27 张照片（江湖影像 27）" style="--x:450;--y:136;--mx:450;--my:140;--fw:44;--len:22;--rot:-2.6deg;--swing:5.90s;--swdelay:-0.5s;--d:0.92s;--row:0;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/27.webp" width="315" height="560" alt="江湖影像 27" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-gold" type="button" data-index="3" data-thumb="assets/photos/thumb/04.webp" data-full="assets/photos/full/04.webp" data-w="2304" data-h="4096" data-ratio="0.5625" aria-label="放大查看第 4 张照片（江湖影像 04）" style="--x:404;--y:216;--mx:404;--my:272;--fw:48;--len:24;--rot:2.8deg;--swing:6.32s;--swdelay:-1.23s;--d:1.05s;--row:1;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/04.webp" width="315" height="560" alt="江湖影像 04" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-rose" type="button" data-index="1" data-thumb="assets/photos/thumb/02.webp" data-full="assets/photos/full/02.webp" data-w="645" data-h="1166" data-ratio="0.5532" aria-label="放大查看第 2 张照片（江湖影像 02）" style="--x:496;--y:216;--mx:496;--my:272;--fw:48;--len:24;--rot:-3.0deg;--swing:6.74s;--swdelay:-1.96s;--d:1.09s;--row:1;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5532;--ar-m:0.5800">
-        <img src="assets/photos/thumb/02.webp" width="310" height="560" alt="江湖影像 02" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-green" type="button" data-index="0" data-thumb="assets/photos/thumb/01.webp" data-full="assets/photos/full/01.webp" data-w="1620" data-h="2880" data-ratio="0.5625" aria-label="放大查看第 1 张照片（江湖影像 01）" style="--x:354;--y:302;--mx:354;--my:404;--fw:50;--len:26;--rot:2.2deg;--swing:7.16s;--swdelay:-2.69s;--d:1.18s;--row:2;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/01.webp" width="315" height="560" alt="江湖影像 01" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament" type="button" data-index="27" data-thumb="assets/photos/thumb/28.webp" data-full="assets/photos/full/28.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 28 张照片（江湖影像 28）" style="--x:450;--y:302;--mx:450;--my:404;--fw:50;--len:26;--rot:2.0deg;--swing:7.58s;--swdelay:-3.42s;--d:1.23s;--row:2;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/28.webp" width="315" height="560" alt="江湖影像 28" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament" type="button" data-index="15" data-thumb="assets/photos/thumb/16.webp" data-full="assets/photos/full/16.webp" data-w="1424" data-h="2133" data-ratio="0.6676" aria-label="放大查看第 16 张照片（江湖影像 16）" style="--x:546;--y:302;--mx:546;--my:404;--fw:50;--len:26;--rot:-2.6deg;--swing:5.90s;--swdelay:-1.05s;--d:1.27s;--row:2;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.6676;--ar-m:0.6676">
-        <img src="assets/photos/thumb/16.webp" width="374" height="560" alt="江湖影像 16" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-gold crop-tall" type="button" data-index="4" data-thumb="assets/photos/thumb/05.webp" data-full="assets/photos/full/05.webp" data-w="1843" data-h="4096" data-ratio="0.45" aria-label="放大查看第 5 张照片（江湖影像 05）" style="--x:306;--y:390;--mx:306;--my:536;--fw:50;--len:28;--rot:-1.8deg;--swing:6.32s;--swdelay:-1.78s;--d:1.31s;--row:3;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5400;--ar-m:0.5800">
-        <img src="assets/photos/thumb/05.webp" width="252" height="560" alt="江湖影像 05" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-rose" type="button" data-index="7" data-thumb="assets/photos/thumb/08.webp" data-full="assets/photos/full/08.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 8 张照片（江湖影像 08）" style="--x:396;--y:390;--mx:396;--my:536;--fw:50;--len:28;--rot:3.0deg;--swing:6.74s;--swdelay:-2.51s;--d:1.35s;--row:3;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/08.webp" width="315" height="560" alt="江湖影像 08" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-green crop-tall" type="button" data-index="17" data-thumb="assets/photos/thumb/18.webp" data-full="assets/photos/full/18.webp" data-w="1840" data-h="4094" data-ratio="0.4494" aria-label="放大查看第 18 张照片（江湖影像 18）" style="--x:504;--y:390;--mx:504;--my:536;--fw:50;--len:28;--rot:-2.4deg;--swing:7.16s;--swdelay:-3.24s;--d:1.40s;--row:3;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5400;--ar-m:0.5800">
-        <img src="assets/photos/thumb/18.webp" width="252" height="560" alt="江湖影像 18" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament" type="button" data-index="11" data-thumb="assets/photos/thumb/12.webp" data-full="assets/photos/full/12.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 12 张照片（江湖影像 12）" style="--x:594;--y:390;--mx:594;--my:536;--fw:50;--len:28;--rot:2.6deg;--swing:7.58s;--swdelay:-0.87s;--d:1.45s;--row:3;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/12.webp" width="315" height="560" alt="江湖影像 12" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament" type="button" data-index="10" data-thumb="assets/photos/thumb/11.webp" data-full="assets/photos/full/11.webp" data-w="1038" data-h="1515" data-ratio="0.6851" aria-label="放大查看第 11 张照片（江湖影像 11）" style="--x:248;--y:481;--mx:248;--my:668;--fw:52;--len:30;--rot:2.8deg;--swing:5.90s;--swdelay:-1.6s;--d:1.44s;--row:4;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.6851;--ar-m:0.6851">
-        <img src="assets/photos/thumb/11.webp" width="384" height="560" alt="江湖影像 11" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-gold" type="button" data-index="6" data-thumb="assets/photos/thumb/07.webp" data-full="assets/photos/full/07.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 7 张照片（江湖影像 07）" style="--x:332;--y:481;--mx:332;--my:668;--fw:52;--len:30;--rot:-2.2deg;--swing:6.32s;--swdelay:-2.33s;--d:1.48s;--row:4;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/07.webp" width="315" height="560" alt="江湖影像 07" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-rose crop-tall" type="button" data-index="24" data-thumb="assets/photos/thumb/25.webp" data-full="assets/photos/full/25.webp" data-w="1080" data-h="2382" data-ratio="0.4534" aria-label="放大查看第 25 张照片（江湖影像 25）" style="--x:450;--y:481;--mx:450;--my:668;--fw:52;--len:30;--rot:1.4deg;--swing:6.74s;--swdelay:-3.06s;--d:1.53s;--row:4;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5400;--ar-m:0.5800">
-        <img src="assets/photos/thumb/25.webp" width="254" height="560" alt="江湖影像 25" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-green crop-tall" type="button" data-index="18" data-thumb="assets/photos/thumb/19.webp" data-full="assets/photos/full/19.webp" data-w="1843" data-h="4096" data-ratio="0.45" aria-label="放大查看第 19 张照片（江湖影像 19）" style="--x:568;--y:481;--mx:568;--my:668;--fw:52;--len:30;--rot:-2.8deg;--swing:7.16s;--swdelay:-0.69s;--d:1.57s;--row:4;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5400;--ar-m:0.5800">
-        <img src="assets/photos/thumb/19.webp" width="252" height="560" alt="江湖影像 19" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament" type="button" data-index="25" data-thumb="assets/photos/thumb/26.webp" data-full="assets/photos/full/26.webp" data-w="941" data-h="1672" data-ratio="0.5628" aria-label="放大查看第 26 张照片（江湖影像 26）" style="--x:652;--y:481;--mx:652;--my:668;--fw:52;--len:30;--rot:2.2deg;--swing:7.58s;--swdelay:-1.42s;--d:1.62s;--row:4;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5628;--ar-m:0.5800">
-        <img src="assets/photos/thumb/26.webp" width="315" height="560" alt="江湖影像 26" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament" type="button" data-index="9" data-thumb="assets/photos/thumb/10.webp" data-full="assets/photos/full/10.webp" data-w="2064" data-h="3096" data-ratio="0.6667" aria-label="放大查看第 10 张照片（江湖影像 10）" style="--x:222;--y:578;--mx:222;--my:800;--fw:52;--len:32;--rot:1.6deg;--swing:5.90s;--swdelay:-2.15s;--d:1.57s;--row:5;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.6667;--ar-m:0.6667">
-        <img src="assets/photos/thumb/10.webp" width="373" height="560" alt="江湖影像 10" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-gold" type="button" data-index="8" data-thumb="assets/photos/thumb/09.webp" data-full="assets/photos/full/09.webp" data-w="1836" data-h="3264" data-ratio="0.5625" aria-label="放大查看第 9 张照片（江湖影像 09）" style="--x:318;--y:578;--mx:318;--my:800;--fw:52;--len:32;--rot:-2.0deg;--swing:6.32s;--swdelay:-2.88s;--d:1.61s;--row:5;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/09.webp" width="315" height="560" alt="江湖影像 09" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-rose" type="button" data-index="28" data-thumb="assets/photos/thumb/29.webp" data-full="assets/photos/full/29.webp" data-w="2880" data-h="3840" data-ratio="0.75" aria-label="放大查看第 29 张照片（江湖影像 29）" style="--x:450;--y:578;--mx:450;--my:800;--fw:52;--len:32;--rot:2.4deg;--swing:6.74s;--swdelay:-0.51s;--d:1.66s;--row:5;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.7500;--ar-m:0.7500">
-        <img src="assets/photos/thumb/29.webp" width="420" height="560" alt="江湖影像 29" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-green" type="button" data-index="21" data-thumb="assets/photos/thumb/22.webp" data-full="assets/photos/full/22.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 22 张照片（江湖影像 22）" style="--x:582;--y:578;--mx:582;--my:800;--fw:52;--len:32;--rot:-2.4deg;--swing:7.16s;--swdelay:-1.24s;--d:1.71s;--row:5;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/22.webp" width="315" height="560" alt="江湖影像 22" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament" type="button" data-index="14" data-thumb="assets/photos/thumb/15.webp" data-full="assets/photos/full/15.webp" data-w="2160" data-h="3840" data-ratio="0.5625" aria-label="放大查看第 15 张照片（江湖影像 15）" style="--x:678;--y:578;--mx:678;--my:800;--fw:52;--len:32;--rot:2.8deg;--swing:7.58s;--swdelay:-1.97s;--d:1.75s;--row:5;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/15.webp" width="315" height="560" alt="江湖影像 15" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament crop-tall" type="button" data-index="5" data-thumb="assets/photos/thumb/06.webp" data-full="assets/photos/full/06.webp" data-w="1280" data-h="2843" data-ratio="0.4502" aria-label="放大查看第 6 张照片（江湖影像 06）" style="--x:200;--y:674;--mx:200;--my:932;--fw:54;--len:32;--rot:-1.8deg;--swing:5.90s;--swdelay:-2.7s;--d:1.70s;--row:6;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5400;--ar-m:0.5800">
-        <img src="assets/photos/thumb/06.webp" width="252" height="560" alt="江湖影像 06" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-gold" type="button" data-index="19" data-thumb="assets/photos/thumb/20.webp" data-full="assets/photos/full/20.webp" data-w="1280" data-h="1707" data-ratio="0.7499" aria-label="放大查看第 20 张照片（江湖影像 20）" style="--x:300;--y:674;--mx:300;--my:932;--fw:54;--len:32;--rot:2.2deg;--swing:6.32s;--swdelay:-3.43s;--d:1.75s;--row:6;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.7499;--ar-m:0.7499">
-        <img src="assets/photos/thumb/20.webp" width="420" height="560" alt="江湖影像 20" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-rose" type="button" data-index="2" data-thumb="assets/photos/thumb/03.webp" data-full="assets/photos/full/03.webp" data-w="1800" data-h="3200" data-ratio="0.5625" aria-label="放大查看第 3 张照片（江湖影像 03）" style="--x:450;--y:674;--mx:450;--my:932;--fw:54;--len:32;--rot:-2.8deg;--swing:6.74s;--swdelay:-1.06s;--d:1.79s;--row:6;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/03.webp" width="315" height="560" alt="江湖影像 03" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-green" type="button" data-index="20" data-thumb="assets/photos/thumb/21.webp" data-full="assets/photos/full/21.webp" data-w="1056" data-h="2336" data-ratio="0.4521" aria-label="放大查看第 21 张照片（江湖影像 21）" style="--x:600;--y:674;--mx:600;--my:932;--fw:54;--len:32;--rot:2.6deg;--swing:7.16s;--swdelay:-1.79s;--d:1.84s;--row:6;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5400;--ar-m:0.5800">
-        <img src="assets/photos/thumb/21.webp" width="253" height="560" alt="江湖影像 21" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament" type="button" data-index="16" data-thumb="assets/photos/thumb/17.webp" data-full="assets/photos/full/17.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 17 张照片（江湖影像 17）" style="--x:700;--y:674;--mx:700;--my:932;--fw:54;--len:32;--rot:-2.0deg;--swing:7.58s;--swdelay:-2.52s;--d:1.88s;--row:6;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/17.webp" width="315" height="560" alt="江湖影像 17" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament" type="button" data-index="13" data-thumb="assets/photos/thumb/14.webp" data-full="assets/photos/full/14.webp" data-w="1080" data-h="1920" data-ratio="0.5625" aria-label="放大查看第 14 张照片（江湖影像 14）" style="--x:222;--y:782;--mx:222;--my:1072;--fw:54;--len:26;--rot:1.6deg;--swing:5.90s;--swdelay:-3.25s;--d:1.83s;--row:7;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/14.webp" width="315" height="560" alt="江湖影像 14" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-gold" type="button" data-index="12" data-thumb="assets/photos/thumb/13.webp" data-full="assets/photos/full/13.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 13 张照片（江湖影像 13）" style="--x:348;--y:782;--mx:348;--my:1072;--fw:54;--len:26;--rot:-3.0deg;--swing:6.32s;--swdelay:-0.88s;--d:1.88s;--row:7;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/13.webp" width="315" height="560" alt="江湖影像 13" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-rose" type="button" data-index="22" data-thumb="assets/photos/thumb/23.webp" data-full="assets/photos/full/23.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 23 张照片（江湖影像 23）" style="--x:552;--y:782;--mx:552;--my:1072;--fw:54;--len:26;--rot:2.4deg;--swing:6.74s;--swdelay:-1.61s;--d:1.92s;--row:7;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/23.webp" width="315" height="560" alt="江湖影像 23" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-<button class="ornament ribbon-green" type="button" data-index="23" data-thumb="assets/photos/thumb/24.webp" data-full="assets/photos/full/24.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 24 张照片（江湖影像 24）" style="--x:678;--y:782;--mx:678;--my:1072;--fw:54;--len:26;--rot:-2.2deg;--swing:7.16s;--swdelay:-2.34s;--d:1.97s;--row:7;--ribbon:auto">
-  <span class="sway">
-    <span class="thread"></span>
-    <span class="bow" aria-hidden="true"><i></i></span>
-    <span class="frame">
-      <span class="frame-inner" style="--ar:0.5625;--ar-m:0.5800">
-        <img src="assets/photos/thumb/24.webp" width="315" height="560" alt="江湖影像 24" decoding="async" draggable="false">
-      </span>
-      <span class="frame-shine" aria-hidden="true"></span>
-      <span class="frame-rim" aria-hidden="true"></span>
-      <span class="zoom-hint" aria-hidden="true">＋</span>
-    </span>
-  </span>
-</button>
-          </div>
-        </div>
-        <p class="tree-caption" aria-hidden="true">— 每一帧，都是今夜的星 —</p>
-      </div>
-    </div>
-  </section>
+<!-- ===== 底部提示 ===== -->
+<div class="interact-hint" aria-hidden="true">
+  <span class="live"><i></i>自动旋转中</span>
+  <span class="dot"></span>
+  <span class="desktop-hint">拖动旋转 · 滚轮缩放 · 点击照片放大</span>
+  <span class="touch-hint">拖动旋转 · 双指缩放 · 轻点放大</span>
+</div>
 
-  <!-- ===== 映像长廊 ===== -->
-  <section class="gallery" id="gallery" aria-labelledby="galleryTitle">
-    <div class="gallery-head">
-      <div>
-        <p class="section-eyebrow">The Starlight Archive</p>
-        <h2 id="galleryTitle">今夜的星光，都在这里</h2>
-        <p class="gallery-desc">若想慢慢看，就从这里挑选一张。每一张都保留了高清原图——放大之后，衣袂与眉眼依然清晰。</p>
-      </div>
-      <div class="gallery-count" aria-hidden="true"><b>29</b><span>FRAMES</span></div>
-    </div>
-    <div class="masonry" id="galleryGrid">
-<button class="memory-card" type="button" data-index="0" data-thumb="assets/photos/thumb/01.webp" data-full="assets/photos/full/01.webp" data-w="1620" data-h="2880" data-ratio="0.5625" aria-label="放大查看第 1 张照片（江湖影像 01）" style="--gi:0;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/01.webp" width="315" height="560" alt="江湖影像 01" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">01</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="1" data-thumb="assets/photos/thumb/02.webp" data-full="assets/photos/full/02.webp" data-w="645" data-h="1166" data-ratio="0.5532" aria-label="放大查看第 2 张照片（江湖影像 02）" style="--gi:1;--ar:0.5532;aspect-ratio:0.5532">
-  <img src="assets/photos/thumb/02.webp" width="310" height="560" alt="江湖影像 02" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">02</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="2" data-thumb="assets/photos/thumb/03.webp" data-full="assets/photos/full/03.webp" data-w="1800" data-h="3200" data-ratio="0.5625" aria-label="放大查看第 3 张照片（江湖影像 03）" style="--gi:2;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/03.webp" width="315" height="560" alt="江湖影像 03" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">03</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="3" data-thumb="assets/photos/thumb/04.webp" data-full="assets/photos/full/04.webp" data-w="2304" data-h="4096" data-ratio="0.5625" aria-label="放大查看第 4 张照片（江湖影像 04）" style="--gi:3;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/04.webp" width="315" height="560" alt="江湖影像 04" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">04</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="4" data-thumb="assets/photos/thumb/05.webp" data-full="assets/photos/full/05.webp" data-w="1843" data-h="4096" data-ratio="0.45" aria-label="放大查看第 5 张照片（江湖影像 05）" style="--gi:4;--ar:0.4500;aspect-ratio:0.4500">
-  <img src="assets/photos/thumb/05.webp" width="252" height="560" alt="江湖影像 05" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">05</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="5" data-thumb="assets/photos/thumb/06.webp" data-full="assets/photos/full/06.webp" data-w="1280" data-h="2843" data-ratio="0.4502" aria-label="放大查看第 6 张照片（江湖影像 06）" style="--gi:5;--ar:0.4502;aspect-ratio:0.4502">
-  <img src="assets/photos/thumb/06.webp" width="252" height="560" alt="江湖影像 06" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">06</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="6" data-thumb="assets/photos/thumb/07.webp" data-full="assets/photos/full/07.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 7 张照片（江湖影像 07）" style="--gi:6;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/07.webp" width="315" height="560" alt="江湖影像 07" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">07</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="7" data-thumb="assets/photos/thumb/08.webp" data-full="assets/photos/full/08.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 8 张照片（江湖影像 08）" style="--gi:7;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/08.webp" width="315" height="560" alt="江湖影像 08" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">08</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="8" data-thumb="assets/photos/thumb/09.webp" data-full="assets/photos/full/09.webp" data-w="1836" data-h="3264" data-ratio="0.5625" aria-label="放大查看第 9 张照片（江湖影像 09）" style="--gi:8;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/09.webp" width="315" height="560" alt="江湖影像 09" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">09</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="9" data-thumb="assets/photos/thumb/10.webp" data-full="assets/photos/full/10.webp" data-w="2064" data-h="3096" data-ratio="0.6667" aria-label="放大查看第 10 张照片（江湖影像 10）" style="--gi:9;--ar:0.6667;aspect-ratio:0.6667">
-  <img src="assets/photos/thumb/10.webp" width="373" height="560" alt="江湖影像 10" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">10</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="10" data-thumb="assets/photos/thumb/11.webp" data-full="assets/photos/full/11.webp" data-w="1038" data-h="1515" data-ratio="0.6851" aria-label="放大查看第 11 张照片（江湖影像 11）" style="--gi:10;--ar:0.6851;aspect-ratio:0.6851">
-  <img src="assets/photos/thumb/11.webp" width="384" height="560" alt="江湖影像 11" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">11</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="11" data-thumb="assets/photos/thumb/12.webp" data-full="assets/photos/full/12.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 12 张照片（江湖影像 12）" style="--gi:11;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/12.webp" width="315" height="560" alt="江湖影像 12" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">12</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="12" data-thumb="assets/photos/thumb/13.webp" data-full="assets/photos/full/13.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 13 张照片（江湖影像 13）" style="--gi:12;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/13.webp" width="315" height="560" alt="江湖影像 13" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">13</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="13" data-thumb="assets/photos/thumb/14.webp" data-full="assets/photos/full/14.webp" data-w="1080" data-h="1920" data-ratio="0.5625" aria-label="放大查看第 14 张照片（江湖影像 14）" style="--gi:13;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/14.webp" width="315" height="560" alt="江湖影像 14" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">14</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="14" data-thumb="assets/photos/thumb/15.webp" data-full="assets/photos/full/15.webp" data-w="2160" data-h="3840" data-ratio="0.5625" aria-label="放大查看第 15 张照片（江湖影像 15）" style="--gi:14;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/15.webp" width="315" height="560" alt="江湖影像 15" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">15</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="15" data-thumb="assets/photos/thumb/16.webp" data-full="assets/photos/full/16.webp" data-w="1424" data-h="2133" data-ratio="0.6676" aria-label="放大查看第 16 张照片（江湖影像 16）" style="--gi:15;--ar:0.6676;aspect-ratio:0.6676">
-  <img src="assets/photos/thumb/16.webp" width="374" height="560" alt="江湖影像 16" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">16</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="16" data-thumb="assets/photos/thumb/17.webp" data-full="assets/photos/full/17.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 17 张照片（江湖影像 17）" style="--gi:16;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/17.webp" width="315" height="560" alt="江湖影像 17" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">17</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="17" data-thumb="assets/photos/thumb/18.webp" data-full="assets/photos/full/18.webp" data-w="1840" data-h="4094" data-ratio="0.4494" aria-label="放大查看第 18 张照片（江湖影像 18）" style="--gi:17;--ar:0.4494;aspect-ratio:0.4494">
-  <img src="assets/photos/thumb/18.webp" width="252" height="560" alt="江湖影像 18" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">18</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="18" data-thumb="assets/photos/thumb/19.webp" data-full="assets/photos/full/19.webp" data-w="1843" data-h="4096" data-ratio="0.45" aria-label="放大查看第 19 张照片（江湖影像 19）" style="--gi:18;--ar:0.4500;aspect-ratio:0.4500">
-  <img src="assets/photos/thumb/19.webp" width="252" height="560" alt="江湖影像 19" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">19</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="19" data-thumb="assets/photos/thumb/20.webp" data-full="assets/photos/full/20.webp" data-w="1280" data-h="1707" data-ratio="0.7499" aria-label="放大查看第 20 张照片（江湖影像 20）" style="--gi:19;--ar:0.7499;aspect-ratio:0.7499">
-  <img src="assets/photos/thumb/20.webp" width="420" height="560" alt="江湖影像 20" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">20</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="20" data-thumb="assets/photos/thumb/21.webp" data-full="assets/photos/full/21.webp" data-w="1056" data-h="2336" data-ratio="0.4521" aria-label="放大查看第 21 张照片（江湖影像 21）" style="--gi:20;--ar:0.4521;aspect-ratio:0.4521">
-  <img src="assets/photos/thumb/21.webp" width="253" height="560" alt="江湖影像 21" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">21</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="21" data-thumb="assets/photos/thumb/22.webp" data-full="assets/photos/full/22.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 22 张照片（江湖影像 22）" style="--gi:21;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/22.webp" width="315" height="560" alt="江湖影像 22" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">22</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="22" data-thumb="assets/photos/thumb/23.webp" data-full="assets/photos/full/23.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 23 张照片（江湖影像 23）" style="--gi:22;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/23.webp" width="315" height="560" alt="江湖影像 23" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">23</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="23" data-thumb="assets/photos/thumb/24.webp" data-full="assets/photos/full/24.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 24 张照片（江湖影像 24）" style="--gi:23;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/24.webp" width="315" height="560" alt="江湖影像 24" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">24</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="24" data-thumb="assets/photos/thumb/25.webp" data-full="assets/photos/full/25.webp" data-w="1080" data-h="2382" data-ratio="0.4534" aria-label="放大查看第 25 张照片（江湖影像 25）" style="--gi:24;--ar:0.4534;aspect-ratio:0.4534">
-  <img src="assets/photos/thumb/25.webp" width="254" height="560" alt="江湖影像 25" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">25</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="25" data-thumb="assets/photos/thumb/26.webp" data-full="assets/photos/full/26.webp" data-w="941" data-h="1672" data-ratio="0.5628" aria-label="放大查看第 26 张照片（江湖影像 26）" style="--gi:25;--ar:0.5628;aspect-ratio:0.5628">
-  <img src="assets/photos/thumb/26.webp" width="315" height="560" alt="江湖影像 26" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">26</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="26" data-thumb="assets/photos/thumb/27.webp" data-full="assets/photos/full/27.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 27 张照片（江湖影像 27）" style="--gi:26;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/27.webp" width="315" height="560" alt="江湖影像 27" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">27</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="27" data-thumb="assets/photos/thumb/28.webp" data-full="assets/photos/full/28.webp" data-w="1215" data-h="2160" data-ratio="0.5625" aria-label="放大查看第 28 张照片（江湖影像 28）" style="--gi:27;--ar:0.5625;aspect-ratio:0.5625">
-  <img src="assets/photos/thumb/28.webp" width="315" height="560" alt="江湖影像 28" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">28</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-<button class="memory-card" type="button" data-index="28" data-thumb="assets/photos/thumb/29.webp" data-full="assets/photos/full/29.webp" data-w="2880" data-h="3840" data-ratio="0.75" aria-label="放大查看第 29 张照片（江湖影像 29）" style="--gi:28;--ar:0.7500;aspect-ratio:0.7500">
-  <img src="assets/photos/thumb/29.webp" width="420" height="560" alt="江湖影像 29" loading="lazy" decoding="async" draggable="false">
-  <span class="memory-shade" aria-hidden="true"></span>
-  <span class="memory-no" aria-hidden="true">29</span>
-  <span class="memory-action" aria-hidden="true"><span class="act-text">放大</span> ＋</span>
-</button>
-    </div>
-  </section>
-</main>
-
-<!-- ===== 页尾 ===== -->
-<footer class="footer">
-  <div class="footer-inner">
-    <p class="footer-script">Merry Christmas</p>
-    <p class="footer-cn">愿雪落成诗，岁岁常安。</p>
-    <div class="footer-meta">
-      <span>© 2026 · Made with Starlight</span><i class="dot" aria-hidden="true"></i>
-      <span>25 December</span><i class="dot" aria-hidden="true"></i>
-      <a class="back-top" href="#top">回到树顶 <span aria-hidden="true">↑</span></a>
-    </div>
-  </div>
-</footer>
+<!-- ===== 载入层 ===== -->
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader-star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c.55 5.4 3.9 9.1 10.2 10.2-6.3 1.1-9.65 4.8-10.2 10.2C11.45 16.8 8.1 13.1 1.8 12 8.1 10.9 11.45 7.2 12 1.8Z" fill="currentColor"/></svg></div>
+  <p class="loader-title">一树星光</p>
+  <p class="loader-sub" id="loaderText">正在点亮圣诞树</p>
+  <div class="loader-bar"><i id="loaderBar"></i></div>
+</div>
+<div class="fallback" role="alert"><p>这棵圣诞树需要支持 WebGL 的浏览器才能旋转。<br>请换用最新版 Chrome、Edge 或 Safari 打开。</p></div>
 
 <!-- ===== 高清查看器 ===== -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="高清照片查看器">
@@ -1356,6 +322,12 @@ img{max-width:100%}
   </div>
 </div>
 
+<!-- ===== 照片数据（由构建脚本生成） ===== -->
+<script>
+window.__PHOTOS__ = [{"thumb":"assets/photos/thumb/01.webp","full":"assets/photos/full/01.webp","w":1620,"h":2880,"ratio":0.5625},{"thumb":"assets/photos/thumb/02.webp","full":"assets/photos/full/02.webp","w":645,"h":1166,"ratio":0.55317},{"thumb":"assets/photos/thumb/03.webp","full":"assets/photos/full/03.webp","w":1800,"h":3200,"ratio":0.5625},{"thumb":"assets/photos/thumb/04.webp","full":"assets/photos/full/04.webp","w":2304,"h":4096,"ratio":0.5625},{"thumb":"assets/photos/thumb/05.webp","full":"assets/photos/full/05.webp","w":1843,"h":4096,"ratio":0.44995},{"thumb":"assets/photos/thumb/06.webp","full":"assets/photos/full/06.webp","w":1280,"h":2843,"ratio":0.45023},{"thumb":"assets/photos/thumb/07.webp","full":"assets/photos/full/07.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/08.webp","full":"assets/photos/full/08.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/09.webp","full":"assets/photos/full/09.webp","w":1836,"h":3264,"ratio":0.5625},{"thumb":"assets/photos/thumb/10.webp","full":"assets/photos/full/10.webp","w":2064,"h":3096,"ratio":0.66667},{"thumb":"assets/photos/thumb/11.webp","full":"assets/photos/full/11.webp","w":1038,"h":1515,"ratio":0.68515},{"thumb":"assets/photos/thumb/12.webp","full":"assets/photos/full/12.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/13.webp","full":"assets/photos/full/13.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/14.webp","full":"assets/photos/full/14.webp","w":1080,"h":1920,"ratio":0.5625},{"thumb":"assets/photos/thumb/15.webp","full":"assets/photos/full/15.webp","w":2160,"h":3840,"ratio":0.5625},{"thumb":"assets/photos/thumb/16.webp","full":"assets/photos/full/16.webp","w":1424,"h":2133,"ratio":0.6676},{"thumb":"assets/photos/thumb/17.webp","full":"assets/photos/full/17.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/18.webp","full":"assets/photos/full/18.webp","w":1840,"h":4094,"ratio":0.44944},{"thumb":"assets/photos/thumb/19.webp","full":"assets/photos/full/19.webp","w":1843,"h":4096,"ratio":0.44995},{"thumb":"assets/photos/thumb/20.webp","full":"assets/photos/full/20.webp","w":1280,"h":1707,"ratio":0.74985},{"thumb":"assets/photos/thumb/21.webp","full":"assets/photos/full/21.webp","w":1056,"h":2336,"ratio":0.45205},{"thumb":"assets/photos/thumb/22.webp","full":"assets/photos/full/22.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/23.webp","full":"assets/photos/full/23.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/24.webp","full":"assets/photos/full/24.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/25.webp","full":"assets/photos/full/25.webp","w":1080,"h":2382,"ratio":0.4534},{"thumb":"assets/photos/thumb/26.webp","full":"assets/photos/full/26.webp","w":941,"h":1672,"ratio":0.5628},{"thumb":"assets/photos/thumb/27.webp","full":"assets/photos/full/27.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/28.webp","full":"assets/photos/full/28.webp","w":1215,"h":2160,"ratio":0.5625},{"thumb":"assets/photos/thumb/29.webp","full":"assets/photos/full/29.webp","w":2880,"h":3840,"ratio":0.75}];
+</script>
+
+<!-- ===== 界面：落雪 + 高清查看器 ===== -->
 <script>
 (() => {
   'use strict';
@@ -1364,37 +336,9 @@ img{max-width:100%}
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pad2 = n => String(n).padStart(2, '0');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* ===== 照片数据：直接从页面里的挂饰读取 ===== */
-  const photoEls = $$('.ornament').sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
-  const photos = photoEls.map((el, i) => ({
-    i,
-    thumb: el.dataset.thumb,
-    full: el.dataset.full,
-    w: Number(el.dataset.w),
-    h: Number(el.dataset.h),
-    ratio: Number(el.dataset.ratio)
-  }));
+  const photos = (window.__PHOTOS__ || []).map((p, i) => ({ ...p, i }));
   const total = photos.length;
-
-  /* ===== 星空 ===== */
-  (() => {
-    const wrap = $('#skyStars');
-    if (!wrap) return;
-    let seed = 20261225;
-    const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-    const count = window.innerWidth < 640 ? 44 : 78;
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < count; i++) {
-      const s = document.createElement('i');
-      s.className = 'sky-star';
-      const size = (0.7 + rnd() * 1.9).toFixed(2);
-      s.style.cssText = `left:${(rnd() * 100).toFixed(2)}%;top:${(rnd() * 100).toFixed(2)}%;width:${size}px;height:${size}px;opacity:${(0.25 + rnd() * 0.55).toFixed(2)};--dur:${(2.8 + rnd() * 4.6).toFixed(2)}s;--td:${(-rnd() * 6).toFixed(2)}s`;
-      frag.appendChild(s);
-    }
-    wrap.appendChild(frag);
-  })();
 
   /* ===== 落雪 ===== */
   (() => {
@@ -1514,49 +458,6 @@ img{max-width:100%}
       if (visible) start(); else stop();
     });
     apply();
-  })();
-
-  /* ===== 鼠标视差 ===== */
-  if (finePointer && !reduceMotion) {
-    const vp = $('#visualParallax');
-    let tx = 0, ty = 0, cx = 0, cy = 0, active = false;
-    window.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      tx = (e.clientX / window.innerWidth - 0.5) * 2;
-      ty = (e.clientY / window.innerHeight - 0.5) * 2;
-      if (!active) { active = true; requestAnimationFrame(loop); }
-    }, { passive: true });
-    function loop() {
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      if (vp) {
-        vp.style.setProperty('--mx', cx.toFixed(3));
-        vp.style.setProperty('--my', cy.toFixed(3));
-      }
-      if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) requestAnimationFrame(loop);
-      else active = false;
-    }
-  }
-
-  /* ===== 长廊入场 ===== */
-  (() => {
-    const grid = $('#galleryGrid');
-    const cards = $$('.memory-card', grid);
-    if (!grid || !cards.length) return;
-    document.documentElement.classList.add('reveal-ready');
-    if (!('IntersectionObserver' in window) || reduceMotion) {
-      cards.forEach(c => c.classList.add('in'));
-      return;
-    }
-    const io = new IntersectionObserver(entries => {
-      for (const en of entries) {
-        if (en.isIntersecting) {
-          en.target.classList.add('in');
-          io.unobserve(en.target);
-        }
-      }
-    }, { rootMargin: '0px 0px 8% 0px', threshold: 0.06 });
-    cards.forEach(c => io.observe(c));
   })();
 
   /* ===== 高清查看器 ===== */
@@ -1721,7 +622,6 @@ img{max-width:100%}
     computeFit();
     V.scale = V.fit; V.tx = 0; V.ty = 0;
     applyTransform(false);
-    // 等图片完成解码后再去掉加载态，避免先糊后清的跳变。
     if (im.decode) im.decode().catch(() => {});
   }
 
@@ -1732,7 +632,6 @@ img{max-width:100%}
     lb.root.classList.add('open');
     lb.root.setAttribute('aria-hidden', 'false');
     document.body.classList.add('lb-open');
-    // 让查看器先完成显示，再测量画布尺寸。
     requestAnimationFrame(() => {
       showImage(index);
       lb.close.focus({ preventScroll: true });
@@ -1756,13 +655,6 @@ img{max-width:100%}
     showImage(V.index + dir);
   }
 
-  // 打开：树上挂饰 & 长廊照片
-  document.addEventListener('click', e => {
-    const trigger = e.target.closest('.ornament, .memory-card');
-    if (!trigger) return;
-    openViewer(Number(trigger.dataset.index) || 0, trigger);
-  });
-
   lb.close.addEventListener('click', closeViewer);
   lb.prev.addEventListener('click', e => { e.stopPropagation(); step(-1); });
   lb.next.addEventListener('click', e => { e.stopPropagation(); step(1); });
@@ -1773,11 +665,6 @@ img{max-width:100%}
     if (!V.loaded) return;
     const target = V.fit >= 1 ? V.fit : Math.min(1, maxScale());
     zoomTo(target, undefined, undefined, true);
-  });
-
-  // 点击空白背景关闭（只针对 stage 本身，不拦拖动）
-  lb.root.addEventListener('pointerdown', e => {
-    if (e.target === lb.root) closeViewer();
   });
 
   // 滚轮缩放（以鼠标所在位置为中心）
@@ -1851,10 +738,8 @@ img{max-width:100%}
 
   function endPointer(e) {
     if (!V.pointers.has(e.pointerId)) return;
-    const pt = V.pointers.get(e.pointerId);
     V.pointers.delete(e.pointerId);
     if (V.pointers.size === 1) {
-      // 双指松开一指，保留剩余手指作为新的拖动起点。
       const rest = Array.from(V.pointers.values())[0];
       V.dragging = true;
       V.downX = rest.x; V.downY = rest.y; V.moved = 99;
@@ -1871,14 +756,11 @@ img{max-width:100%}
       if (!wasDrag) return;
 
       if (e.pointerType !== 'mouse') {
-        // 在适应屏幕状态下，左右滑动切换照片。
         if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 520 && V.scale <= V.fit * 1.02) {
           step(dx < 0 ? 1 : -1);
           return;
         }
       }
-      // 双击 / 双触（两次轻点间隔很短）：快速放大 / 复位。
-      // 统一用 pointerup 判定，避免 pointerdown 的 preventDefault 吞掉浏览器原生 dblclick。
       if (V.moved < 12 && dt < 280) {
         const now = performance.now();
         if (now - V.lastTap < 350 && Math.hypot(e.clientX - V.lastTapX, e.clientY - V.lastTapY) < 36) {
@@ -1895,7 +777,6 @@ img{max-width:100%}
   lb.stage.addEventListener('pointerup', endPointer);
   lb.stage.addEventListener('pointercancel', endPointer);
 
-  // 键盘：Esc 关闭，左右切换，+/- 缩放，0 适应，1 原像素
   document.addEventListener('keydown', e => {
     if (!V.open) return;
     switch (e.key) {
@@ -1909,7 +790,6 @@ img{max-width:100%}
     }
   });
 
-  // 窗口尺寸变化：保持相对缩放位置，至少不超出边界。
   let rTimer = 0;
   window.addEventListener('resize', () => {
     if (!V.open) return;
@@ -1928,17 +808,1009 @@ img{max-width:100%}
     }, 120);
   });
 
-  // 任何图片加载失败时，给出可读提示，不留下空白。
   lb.img.addEventListener('error', () => {
     if (!V.open) return;
     lb.loaderText.textContent = '图片未能加载，请稍后再试';
   });
 
-  // 相邻原图在空闲时轻量预取，切换更顺滑。
   window.addEventListener('load', () => {
-    setTimeout(() => { if (!V.open) preloadFull(0); }, 900);
+    setTimeout(() => { if (!V.open) preloadFull(0); }, 1600);
   });
+
+  // 供 3D 场景调用
+  window.StarlightUI = {
+    openPhoto(index, sourceEl) {
+      if (V.open) return;
+      openViewer(Number(index) || 0, sourceEl || $('#treeCanvas'));
+    },
+    isOpen() { return V.open; },
+    imagesReady: total
+  };
 })();
+</script>
+
+<!-- ===== 3D 圣诞树 ===== -->
+<script type="module">
+import * as THREE from 'three';
+
+const PHOTOS = window.__PHOTOS__ || [];
+const canvas = document.getElementById('treeCanvas');
+const loader = document.getElementById('loader');
+const loaderText = document.getElementById('loaderText');
+const loaderBar = document.getElementById('loaderBar');
+const ui = window.StarlightUI;
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+function showFallback(err) {
+  if (err) console.error('[Starlight]', err);
+  document.body.classList.add('no-webgl');
+  if (loader) loader.classList.add('done');
+  if (canvas) canvas.style.display = 'none';
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+async function boot() {
+  if (!window.WebGLRenderingContext) throw new Error('WebGL is not supported');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
+  renderer.setClearColor(0x04121a, 1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.autoClear = false;
+
+  /* ---------- 基础尺寸 / 相机 ---------- */
+  const FOV = 32;
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 140);
+  const camTarget = new THREE.Vector3(0, 4.40, 0);
+  const ZOOM_MIN = 0.72, ZOOM_MAX = 1.34, ZOOM_DEFAULT = 1;
+  let baseDist = 19.9, shiftPx = 0;
+  let zoom = ZOOM_DEFAULT, zoomTarget = ZOOM_DEFAULT;
+  let elevation = 0.022;
+  const ELEV_MIN = -0.12, ELEV_MAX = 0.2;
+
+  /* ---------- 背景着色器 ---------- */
+  const bgScene = new THREE.Scene();
+  const bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const bgMat = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false,
+    uniforms: { uAspect: { value: 1 }, uTime: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }`,
+    fragmentShader: `
+      precision highp float;
+      varying vec2 vUv;
+      uniform float uAspect;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+      void main(){
+        vec2 p = vUv;
+        vec3 col = mix(vec3(0.006, 0.030, 0.052), vec3(0.010, 0.066, 0.068), smoothstep(0.0, 0.95, p.y));
+        vec2 q = vec2((p.x - 0.54) * uAspect, p.y - 0.47);
+        col += vec3(0.028, 0.150, 0.120) * exp(-dot(q, q) * 4.4);
+        vec2 q2 = vec2((p.x - 0.14) * uAspect, p.y - 0.86);
+        col += vec3(0.014, 0.040, 0.075) * exp(-dot(q2, q2) * 7.0);
+        vec2 q3 = vec2((p.x - 0.54) * uAspect, (p.y + 0.04) * 1.9);
+        col += vec3(0.060, 0.034, 0.018) * exp(-dot(q3, q3) * 6.5);
+        float vig = smoothstep(1.05, 0.28, length(vec2((p.x - 0.5) * uAspect, p.y - 0.5)));
+        col *= mix(0.56, 1.0, vig);
+        col += (hash(gl_FragCoord.xy) - 0.5) * 0.014;
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  });
+  bgMat.toneMapped = false;
+  const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+  bgQuad.frustumCulled = false;
+  bgScene.add(bgQuad);
+
+  /* ---------- 场景 / 环境反射 ---------- */
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envCanvas = document.createElement('canvas');
+  envCanvas.width = 1024; envCanvas.height = 512;
+  {
+    const c = envCanvas.getContext('2d');
+    const base = c.createLinearGradient(0, 0, 0, 512);
+    base.addColorStop(0, '#0a2030'); base.addColorStop(0.48, '#04100f'); base.addColorStop(1, '#0d2a22');
+    c.fillStyle = base; c.fillRect(0, 0, 1024, 512);
+    const blob = (x, y, r, stops) => {
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      stops.forEach(([o, col]) => g.addColorStop(o, col));
+      c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    blob(770, 120, 300, [[0, 'rgba(255,226,170,1)'], [0.22, 'rgba(255,210,150,.72)'], [0.6, 'rgba(255,180,100,.16)'], [1, 'rgba(255,180,100,0)']]);
+    blob(250, 150, 260, [[0, 'rgba(150,190,255,.7)'], [0.4, 'rgba(110,150,235,.24)'], [1, 'rgba(90,130,220,0)']]);
+    blob(500, 480, 250, [[0, 'rgba(255,176,96,.55)'], [0.5, 'rgba(255,150,80,.14)'], [1, 'rgba(255,150,80,0)']]);
+    blob(870, 96, 72, [[0, 'rgba(255,252,240,1)'], [0.5, 'rgba(255,245,220,.5)'], [1, 'rgba(255,245,220,0)']]);
+    blob(190, 208, 56, [[0, 'rgba(190,215,255,.8)'], [1, 'rgba(190,215,255,0)']]);
+  }
+  const envTex = new THREE.CanvasTexture(envCanvas);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  envTex.colorSpace = THREE.SRGBColorSpace;
+  const envRT = pmrem.fromEquirectangular(envTex);
+  scene.environment = envRT.texture;
+  envTex.dispose();
+  pmrem.dispose();
+
+  /* ---------- 灯光 ---------- */
+  const hemi = new THREE.HemisphereLight(0xc4dcff, 0x2a180d, 1.05);
+  scene.add(hemi);
+  const keyLight = new THREE.DirectionalLight(0xfff1db, 2.65);
+  keyLight.position.set(6.5, 11, 12);
+  scene.add(keyLight);
+  const fillLight = new THREE.DirectionalLight(0x8ab2ff, 0.95);
+  fillLight.position.set(-9, 5, 8);
+  scene.add(fillLight);
+  const rimLight = new THREE.DirectionalLight(0xffc98a, 1.9);
+  rimLight.position.set(-5, 8, -9);
+  scene.add(rimLight);
+  const starLight = new THREE.PointLight(0xffd18c, 6.5, 6, 2);
+  starLight.position.set(0, 8.35, 0.2);
+  scene.add(starLight);
+  const warmLow = new THREE.PointLight(0xffa25c, 8, 9, 2);
+  warmLow.position.set(1.8, 1.3, 3.4);
+  scene.add(warmLow);
+
+  /* ---------- 共享贴图 ---------- */
+  function makeGlowTexture(inner = 'rgba(255,255,255,1)', mid = 'rgba(255,240,210,.92)') {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d');
+    x.fillStyle = '#000';
+    x.fillRect(0, 0, 128, 128);
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, inner);
+    g.addColorStop(0.12, mid);
+    g.addColorStop(0.28, 'rgba(255,214,150,.5)');
+    g.addColorStop(0.56, 'rgba(255,170,80,.13)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
+    return t;
+  }
+  const glowTex = makeGlowTexture();
+  const glowSoftTex = makeGlowTexture('rgba(255,255,255,.85)', 'rgba(255,232,190,.6)');
+
+  // 加色点精灵：贴图是「黑底径向白光」，取 .r 作为光斑强度
+  function makeAdditivePoints({ positions, colors, sizes, phases, speeds, twinkle = 1, soft = false }) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+    geo.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(colors), 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(sizes), 1));
+    geo.setAttribute('aPhase', new THREE.BufferAttribute(new Float32Array(phases), 1));
+    geo.setAttribute('aSpeed', new THREE.BufferAttribute(new Float32Array(speeds), 1));
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, depthTest: true,
+      blending: THREE.AdditiveBlending, toneMapped: false,
+      uniforms: { uTime: { value: 0 }, uPxPerUnit: { value: 1000 }, uMap: { value: soft ? glowSoftTex : glowTex }, uTwinkle: { value: twinkle } },
+      vertexShader: `
+        attribute float aSize; attribute float aPhase; attribute float aSpeed; attribute vec3 aColor;
+        uniform float uTime; uniform float uPxPerUnit; uniform float uTwinkle;
+        varying vec3 vColor; varying float vFade;
+        void main(){
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          float s = sin(uTime * aSpeed + aPhase) * 0.5 + 0.5;
+          float tw = mix(1.0, pow(s, 1.7) * 0.78 + 0.22, uTwinkle);
+          vColor = aColor;
+          vFade = mix(0.42, 1.0, tw);
+          gl_PointSize = aSize * (0.86 + 0.26 * tw) * uPxPerUnit / max(-mv.z, 0.5);
+        }`,
+      fragmentShader: `
+        precision highp float;
+        uniform sampler2D uMap;
+        varying vec3 vColor; varying float vFade;
+        void main(){
+          float shape = texture2D(uMap, gl_PointCoord).r;
+          gl_FragColor = vec4(vColor * shape * vFade, 1.0);
+        }`
+    });
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    return pts;
+  }
+
+  /* ---------- 加载 29 张缩略图 ---------- */
+  const texLoader = new THREE.TextureLoader();
+  let loadedCount = 0;
+  const updateLoader = () => {
+    if (loaderText) loaderText.textContent = `正在点亮圣诞树 · ${loadedCount} / ${PHOTOS.length}`;
+    if (loaderBar) loaderBar.style.width = `${(loadedCount / Math.max(1, PHOTOS.length)) * 100}%`;
+  };
+  updateLoader();
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const textures = await Promise.all(PHOTOS.map(p => new Promise((resolve, reject) => {
+    texLoader.load(p.thumb, tex => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAniso;
+      loadedCount++;
+      updateLoader();
+      resolve(tex);
+    }, undefined, () => reject(new Error('无法加载缩略图 ' + p.thumb)));
+  })));
+
+  /* ---------- 圣诞树 ---------- */
+  const tree = new THREE.Group();
+  scene.add(tree);
+
+  const TIERS = 11;
+  const Y_BOT = 1.42, Y_TOP = 7.60, R_BOT = 2.92, R_TOP = 0.30;
+  const TIP_TOP = 7.58, TIP_BOT = 0.50;
+  const tierY = i => Y_BOT + (Y_TOP - Y_BOT) * (i / (TIERS - 1));
+  const tierR = i => R_TOP + (R_BOT - R_TOP) * Math.pow(1 - i / (TIERS - 1), 1.02);
+  const envR = y => {
+    const u = clamp((TIP_TOP - y) / (TIP_TOP - TIP_BOT), 0, 1);
+    return R_TOP + (R_BOT - R_TOP) * u;
+  };
+
+  function makeBladeGeo(radialSeg, heightSeg) {
+    const g = new THREE.ConeGeometry(1, 1, radialSeg, heightSeg, false);
+    g.translate(0, 0.5, 0);
+    g.rotateX(Math.PI / 2); // 底座在原点，尖端指向 +Z
+    return g;
+  }
+  const sprigGeo = makeBladeGeo(6, 2);
+  const boughGeo = makeBladeGeo(6, 3);
+
+  const Z_AXIS = new THREE.Vector3(0, 0, 1);
+  const _m4 = new THREE.Matrix4();
+  const _q = new THREE.Quaternion();
+  const _v = new THREE.Vector3();
+  const _s = new THREE.Vector3();
+  const _dir = new THREE.Vector3();
+
+  function pushInstance(list, pos, dir, scale, color, roll = 0) {
+    _q.setFromUnitVectors(Z_AXIS, dir);
+    if (roll) _q.multiply(new THREE.Quaternion().setFromAxisAngle(Z_AXIS, roll));
+    _s.set(scale[0], scale[1], scale[2]);
+    _m4.compose(pos, _q, _s);
+    list.push({ matrix: _m4.clone(), color });
+  }
+  function makeInstanced(geo, mat, list) {
+    const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+    for (let i = 0; i < list.length; i++) {
+      mesh.setMatrixAt(i, list[i].matrix);
+      mesh.setColorAt(i, list[i].color);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  const rnd = mulberry32(20261225);
+  const leafColor = (s, t, frost) => {
+    const hue = 0.398 + 0.05 * rnd();
+    let sat = 0.50 + 0.19 * rnd();
+    let light = 0.075 + 0.125 * s + 0.03 * t + (rnd() - 0.5) * 0.04 + (frost ? 0.085 : 0);
+    if (frost) sat *= 0.58;
+    return new THREE.Color().setHSL(hue, Math.min(0.72, sat), clamp(light, 0.05, 0.46), THREE.SRGBColorSpace);
+  };
+  const woodColor = () => new THREE.Color().setHSL(0.42 + rnd() * 0.03, 0.52 + rnd() * 0.12, 0.045 + rnd() * 0.03, THREE.SRGBColorSpace);
+
+  const mainList = [];
+  const sprigList = [];
+
+  for (let i = 0; i < TIERS; i++) {
+    const t = i / (TIERS - 1);
+    const yA = tierY(i);
+    const R = tierR(i);
+    const drop = (0.98 - 0.48 * t) * (0.92 + rnd() * 0.14);
+    const n = i < 3 ? 16 : (i < 6 ? 15 : 13);
+    const phase = i * 2.399963 + 0.45;
+    for (let j = 0; j < n; j++) {
+      const az = phase + (j / n) * TAU + (rnd() - 0.5) * 0.14;
+      const rad = (R + 0.06) * (0.89 + rnd() * 0.18);
+      const start = new THREE.Vector3(Math.cos(az) * 0.12, yA - 0.02 - rnd() * 0.04, Math.sin(az) * 0.12);
+      const tip = new THREE.Vector3(Math.cos(az) * rad, yA - drop * (0.9 + rnd() * 0.2), Math.sin(az) * rad);
+      _dir.copy(tip).sub(start);
+      const len = _dir.length();
+      _dir.normalize();
+      const dir = _dir.clone();
+
+      // 主枝（藏在针叶下面，只负责撑起轮廓）
+      const boughCol = leafColor(0.2, t, false);
+      boughCol.multiplyScalar(0.72);
+      pushInstance(mainList, start.clone(), dir,
+        [(0.15 + 0.04 * (1 - t)) * (0.9 + rnd() * 0.25), 0.085, len * 0.92],
+        boughCol, (rnd() - 0.5) * 0.35);
+
+      // 沿枝的针叶扇：更小更密，叠出蓬松的冷杉层次
+      const K = Math.round(14 + (1 - t) * 5);
+      const lateral = new THREE.Vector3(-Math.sin(az), 0, Math.cos(az));
+      const out = new THREE.Vector3(Math.cos(az), 0, Math.sin(az));
+      for (let k = 0; k < K; k++) {
+        const s = 0.08 + (k / (K - 1)) * 0.88 + (rnd() - 0.5) * 0.06;
+        const base = start.clone().addScaledVector(dir, len * s);
+        const sideSign = (k % 2 === 0 ? 1 : -1);
+        const fan = 0.55 + rnd() * 0.45;
+        const sd = dir.clone().multiplyScalar(0.72)
+          .addScaledVector(lateral, sideSign * (0.58 * Math.sin(fan) + 0.22))
+          .addScaledVector(out, 0.16 + rnd() * 0.16);
+        sd.y -= 0.18 + rnd() * 0.26;
+        sd.normalize();
+        const sLen = (0.33 + rnd() * 0.22) * (0.78 + 0.30 * (1 - t)) * (0.78 + 0.34 * s);
+        const sW = (0.082 + rnd() * 0.034) * (0.86 + 0.25 * (1 - t));
+        const col = leafColor(s, t, rnd() < 0.09);
+        pushInstance(sprigList, base.addScaledVector(sd, -0.025), sd, [sW, sW * 0.4, sLen], col, (rnd() - 0.5) * 0.95);
+      }
+      // 枝梢
+      for (let f = 0; f < 3; f++) {
+        const sd = dir.clone();
+        sd.y -= 0.10 + rnd() * 0.14;
+        sd.x += (rnd() - 0.5) * 0.22;
+        sd.z += (rnd() - 0.5) * 0.22;
+        sd.normalize();
+        const pos = start.clone().addScaledVector(dir, len * (0.86 + 0.07 * f));
+        pushInstance(sprigList, pos, sd, [0.10 + rnd() * 0.032, 0.044, (0.38 + rnd() * 0.18) * (0.84 + 0.25 * (1 - t))], leafColor(1, t, rnd() < 0.2), (rnd() - 0.5) * 0.55);
+      }
+    }
+  }
+
+  // 树顶小簇：在星星下方收出一个自然的树尖，避免露出深色的内层
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * TAU + rnd() * 0.35;
+    const pos = new THREE.Vector3(Math.cos(a) * 0.05, 7.46 + rnd() * 0.1, Math.sin(a) * 0.05);
+    const sd = new THREE.Vector3(Math.cos(a) * (0.16 + rnd() * 0.3), 1.0, Math.sin(a) * (0.16 + rnd() * 0.3)).normalize();
+    pushInstance(sprigList, pos, sd, [0.1 + rnd() * 0.03, 0.044, 0.34 + rnd() * 0.18], leafColor(0.9, 1, rnd() < 0.15), (rnd() - 0.5) * 0.4);
+  }
+
+  // 内芯：堵住针叶缝隙，让背面透过来时是深色树影而不是背景
+  const innerMat = new THREE.MeshStandardMaterial({ color: 0x08281e, roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.05, emissive: 0x031009, emissiveIntensity: 0.75 });
+  const innerCone = new THREE.Mesh(new THREE.ConeGeometry(2.24, 5.9, 24, 1, true), innerMat);
+  innerCone.position.y = 4.0;
+  tree.add(innerCone);
+
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0.0, flatShading: true, envMapIntensity: 0.42, emissive: 0x041910, emissiveIntensity: 0.55 });
+  const sprigMesh = makeInstanced(sprigGeo, leafMat, sprigList);
+  const boughMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0.0, flatShading: true, envMapIntensity: 0.15 });
+  const boughMesh = makeInstanced(boughGeo, boughMat, mainList);
+  tree.add(boughMesh, sprigMesh);
+
+  // 树干
+  {
+    const barkCanvas = document.createElement('canvas');
+    barkCanvas.width = 128; barkCanvas.height = 256;
+    const bc = barkCanvas.getContext('2d');
+    bc.fillStyle = '#3b2415'; bc.fillRect(0, 0, 128, 256);
+    for (let i = 0; i < 110; i++) {
+      const x = rnd() * 128, w = 1 + rnd() * 3, y0 = rnd() * 256, h = 30 + rnd() * 120;
+      bc.fillStyle = `rgba(${rnd() < 0.5 ? '18,10,5' : '92,62,36'},${0.12 + rnd() * 0.22})`;
+      bc.fillRect(x, y0, w, h);
+    }
+    const barkTex = new THREE.CanvasTexture(barkCanvas);
+    barkTex.colorSpace = THREE.SRGBColorSpace;
+    barkTex.wrapS = barkTex.wrapT = THREE.RepeatWrapping;
+    barkTex.repeat.set(2, 1.2);
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.26, 0.44, 1.55, 16, 3),
+      new THREE.MeshStandardMaterial({ map: barkTex, color: 0xc7ad95, roughness: 0.96, metalness: 0, envMapIntensity: 0.15 })
+    );
+    trunk.position.y = 0.72;
+    tree.add(trunk);
+  }
+
+  /* ---------- 彩球 ---------- */
+  {
+    const sphereGeo = new THREE.SphereGeometry(1, 20, 14);
+    const capGeo = new THREE.CylinderGeometry(0.32, 0.38, 0.55, 10);
+    const defs = [
+      { color: 0xc91f2c, rough: 0.16, metal: 0.32, emissive: 0x4d060c, ei: 0.85, clearcoat: 1, env: 1.35, n: 17 },
+      { color: 0xcf9a3d, rough: 0.22, metal: 0.84, emissive: 0x4b2e08, ei: 0.42, clearcoat: 0.45, env: 1.35, n: 13 },
+      { color: 0x17795c, rough: 0.18, metal: 0.38, emissive: 0x033326, ei: 0.6, clearcoat: 1, env: 1.3, n: 9 },
+      { color: 0xf0e2c6, rough: 0.24, metal: 0.16, emissive: 0x4a3b22, ei: 0.35, clearcoat: 0.8, env: 1.1, n: 7 },
+      { color: 0x941a38, rough: 0.18, metal: 0.4, emissive: 0x3d0515, ei: 0.7, clearcoat: 1, env: 1.3, n: 6 }
+    ];
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xe6bf76, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.2 });
+    const capList = [];
+    const dummy = new THREE.Object3D();
+    for (const d of defs) {
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: d.color, roughness: d.rough, metalness: d.metal, clearcoat: d.clearcoat, clearcoatRoughness: 0.08,
+        emissive: d.emissive, emissiveIntensity: d.ei, envMapIntensity: d.env
+      });
+      const mesh = new THREE.InstancedMesh(sphereGeo, mat, d.n);
+      for (let k = 0; k < d.n; k++) {
+        const y = 1.3 + Math.pow(rnd(), 0.9) * 5.75;
+        const tt = clamp((y - 1.3) / 5.75, 0, 1);
+        const az = rnd() * TAU;
+        const rad = envR(y) * 0.97 + 0.16 + rnd() * 0.06;
+        const size = (0.215 - 0.075 * tt) * (0.82 + rnd() * 0.36);
+        dummy.position.set(Math.cos(az) * rad, y - 0.03, Math.sin(az) * rad);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar(size);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(k, dummy.matrix);
+        // 金帽
+        dummy.position.y += size * 0.98;
+        dummy.scale.set(size, size, size);
+        dummy.updateMatrix();
+        capList.push(dummy.matrix.clone());
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.frustumCulled = false;
+      tree.add(mesh);
+    }
+    const caps = new THREE.InstancedMesh(capGeo, capMat, capList.length);
+    capList.forEach((m, i) => caps.setMatrixAt(i, m));
+    caps.instanceMatrix.needsUpdate = true;
+    caps.frustumCulled = false;
+    tree.add(caps);
+  }
+
+  /* ---------- 暖金灯串（四股螺旋） ---------- */
+  let lightsMat;
+  {
+    const pos = [], col = [], siz = [], pha = [], spd = [];
+    const palette = [
+      [1.0, 0.84, 0.52], [1.0, 0.88, 0.62], [1.0, 0.8, 0.44],
+      [1.0, 0.68, 0.32], [1.0, 0.95, 0.8], [1.0, 0.46, 0.3]
+    ];
+    const strings = 6, per = 44;
+    for (let s = 0; s < strings; s++) {
+      const phase0 = (s / strings) * TAU + 0.35;
+      for (let k = 0; k < per; k++) {
+        const u = (k + 0.5) / per;
+        const y = 1.16 + u * 6.15 + (rnd() - 0.5) * 0.1;
+        const th = phase0 + u * 3.15 * TAU + (rnd() - 0.5) * 0.08;
+        // 挂在针叶外沿，让灯串真正绕着树亮起来
+        const r = envR(y) + 0.22 + rnd() * 0.13;
+        pos.push(Math.sin(th) * r, y, Math.cos(th) * r);
+        const c = palette[Math.floor(rnd() * palette.length)];
+        col.push(c[0], c[1], c[2]);
+        siz.push(0.3 + rnd() * 0.15 + (rnd() < 0.11 ? 0.17 : 0));
+        pha.push(rnd() * TAU);
+        spd.push(1.2 + rnd() * 2.3);
+      }
+    }
+    const pts = makeAdditivePoints({ positions: pos, colors: col, sizes: siz, phases: pha, speeds: spd, twinkle: 0.92 });
+    lightsMat = pts.material;
+    tree.add(pts);
+  }
+
+  /* ---------- 顶部星星 ---------- */
+  let haloMat, haloMat2, starGroup;
+  {
+    const shape = new THREE.Shape();
+    const spikes = 5, outer = 0.58, inner = 0.245;
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 ? inner : outer;
+      const a = -Math.PI / 2 + i * Math.PI / spikes;
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+    }
+    shape.closePath();
+    const starGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.055, bevelSegments: 3, curveSegments: 2 });
+    starGeo.center();
+    const starMat = new THREE.MeshStandardMaterial({ color: 0xffcf6e, emissive: 0xffa62a, emissiveIntensity: 0.92, metalness: 0.5, roughness: 0.26, envMapIntensity: 1.25 });
+    starGroup = new THREE.Group();
+    starGroup.position.y = 8.38;
+    const starMesh = new THREE.Mesh(starGeo, starMat);
+    starGroup.add(starMesh);
+    tree.add(starGroup);
+
+    haloMat = new THREE.SpriteMaterial({ map: glowSoftTex, color: 0xffc772, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, transparent: true, opacity: 0.9, toneMapped: false });
+    const halo = new THREE.Sprite(haloMat);
+    halo.scale.set(4.5, 4.5, 1);
+    halo.position.set(0, 8.38, 0);
+    halo.renderOrder = 12;
+    tree.add(halo);
+    haloMat2 = new THREE.SpriteMaterial({ map: glowTex, color: 0xffe2a6, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, transparent: true, opacity: 0.55, toneMapped: false });
+    const halo2 = new THREE.Sprite(haloMat2);
+    halo2.scale.set(1.85, 1.85, 1);
+    halo2.position.set(0, 8.38, 0.02);
+    halo2.renderOrder = 13;
+    tree.add(halo2);
+  }
+
+  /* ---------- 树上照片（金边相框 + 丝带蝴蝶结） ---------- */
+  const CARD_W = 0.64, CARD_H = 0.99, CARD_B = 0.05, CARD_DEPTH = 0.056;
+  const AP_W = CARD_W - 2 * CARD_B, AP_H = CARD_H - 2 * CARD_B;
+  const AP_RATIO = AP_W / AP_H;
+
+  function roundedPath(w, h, r, Ctor, clockwise) {
+    const x = -w / 2, y = -h / 2;
+    const corners = [
+      [x + w - r, y + r, -Math.PI / 2],
+      [x + w - r, y + h - r, 0],
+      [x + r, y + h - r, Math.PI / 2],
+      [x + r, y + r, Math.PI]
+    ];
+    const pts = [];
+    for (const [cx, cy, a0] of corners) {
+      for (let k = 0; k <= 5; k++) {
+        const a = a0 + (Math.PI / 2) * (k / 5);
+        pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+      }
+    }
+    if (clockwise) pts.reverse();
+    const p = new Ctor();
+    p.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]);
+    p.closePath();
+    return p;
+  }
+
+  const frameShape = roundedPath(CARD_W, CARD_H, 0.055, THREE.Shape, false);
+  frameShape.holes.push(roundedPath(AP_W, AP_H, 0.03, THREE.Path, true));
+  const frameGeo = new THREE.ExtrudeGeometry(frameShape, { depth: CARD_DEPTH, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 4 });
+  frameGeo.translate(0, 0, -CARD_DEPTH / 2);
+  const goldFrameMat = new THREE.MeshStandardMaterial({ color: 0xeac47e, metalness: 0.92, roughness: 0.24, envMapIntensity: 1.45, emissive: 0x3a2508, emissiveIntensity: 0.28 });
+  const backGeo = new THREE.ShapeGeometry(roundedPath(CARD_W, CARD_H, 0.055, THREE.Shape, false), 4);
+  const backMat = new THREE.MeshStandardMaterial({ color: 0x0a2c24, metalness: 0.5, roughness: 0.42, envMapIntensity: 1.0 });
+  const photoGeo = new THREE.PlaneGeometry(AP_W + 0.03, AP_H + 0.03);
+  const hitGeo = new THREE.PlaneGeometry(CARD_W + 0.1, CARD_H + 0.14);
+  const hitMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false, transparent: true, side: THREE.DoubleSide });
+  const threadGeo = new THREE.CylinderGeometry(1, 1, 1, 5);
+  const threadMat = new THREE.MeshBasicMaterial({ color: 0xe8c98f, transparent: true, opacity: 0.8, toneMapped: false });
+  const loopGeo = new THREE.TorusGeometry(0.052, 0.016, 6, 14);
+  const knotGeo = new THREE.SphereGeometry(0.03, 10, 8);
+  const bowRedMat = new THREE.MeshStandardMaterial({ color: 0xd03a42, metalness: 0.35, roughness: 0.32, emissive: 0x3c0608, emissiveIntensity: 0.45, envMapIntensity: 1.1 });
+  const bowGoldMat = new THREE.MeshStandardMaterial({ color: 0xe9c176, metalness: 0.72, roughness: 0.28, emissive: 0x3d2608, emissiveIntensity: 0.3, envMapIntensity: 1.3 });
+  const glowPlaneGeo = new THREE.PlaneGeometry(CARD_W * 2.15, CARD_H * 1.42);
+
+  // 按旧版验证过的明暗 / 衣色交错顺序，从上到下八行
+  const ROWS = [[27], [4, 2], [1, 28, 16], [5, 8, 18, 12], [11, 7, 25, 19, 26], [10, 9, 29, 22, 15], [6, 20, 3, 21, 17], [14, 13, 23, 24]];
+  const ROW_Y = [6.95, 6.22, 5.46, 4.66, 3.82, 3.00, 2.18, 1.40];
+  const ROW_TILT = [0, 0.16, -0.2, 0.18, -0.16, 0.2, -0.18, 0.16];
+  const FOCUS_TALL = new Set([5, 6, 18, 19, 25]); // 极端长图：相框里多留头肩与上装
+
+  const ornaments = [];
+  const hitMeshes = [];
+  const cardRnd = mulberry32(12252026);
+
+  ROWS.forEach((row, r) => {
+    const n = row.length;
+    const spacing = TAU / n;
+    const phase = (n === 4 ? spacing * 0.25 : 0) + ROW_TILT[r];
+    row.forEach((photoNo, j) => {
+      const idx = photoNo - 1;
+      const photo = PHOTOS[idx];
+      if (!photo) return;
+      const prog = (ROW_Y[0] - ROW_Y[r]) / (ROW_Y[0] - ROW_Y[7]);
+      let s = lerp(0.82, 1.1, prog) * (0.97 + cardRnd() * 0.06);
+      const yc = ROW_Y[r] + (cardRnd() - 0.5) * 0.07;
+      const az = phase + j * spacing + (cardRnd() - 0.5) * 0.04;
+      const rad = envR(yc) + 0.30 + (cardRnd() - 0.5) * 0.04;
+      const threadLen = 0.30;
+      const anchorY = yc + (CARD_H * s) / 2 + threadLen * s + 0.03;
+
+      const root = new THREE.Group();
+      root.position.set(Math.sin(az) * rad, anchorY, Math.cos(az) * rad);
+      root.rotation.y = az;
+      root.scale.setScalar(s);
+      tree.add(root);
+
+      const swing = new THREE.Group();
+      root.add(swing);
+
+      // 丝线
+      const thread = new THREE.Mesh(threadGeo, threadMat);
+      thread.scale.set(0.0065, threadLen, 0.0065);
+      thread.position.y = -threadLen / 2;
+      swing.add(thread);
+
+      // 蝴蝶结（正对前方的小蝴蝶结 + 金色小结）
+      const bowMat = (idx % 3 === 1) ? bowRedMat : bowGoldMat;
+      const bow = new THREE.Group();
+      bow.position.set(0, -threadLen + 0.012, 0.024);
+      const loopL = new THREE.Mesh(loopGeo, bowMat);
+      loopL.position.x = -0.05; loopL.rotation.z = 0.6; loopL.scale.set(1.18, 0.78, 1);
+      const loopR = new THREE.Mesh(loopGeo, bowMat);
+      loopR.position.x = 0.05; loopR.rotation.z = -0.6; loopR.scale.set(1.18, 0.78, 1);
+      const knot = new THREE.Mesh(knotGeo, bowGoldMat);
+      bow.add(loopL, loopR, knot);
+      swing.add(bow);
+
+      // 相框（以顶边中点为悬挂枢轴，悬停放大时和蝴蝶结不脱节）
+      const cardPivot = new THREE.Group();
+      cardPivot.position.y = -threadLen;
+      swing.add(cardPivot);
+      const frameGroup = new THREE.Group();
+      frameGroup.position.y = -CARD_H / 2;
+      cardPivot.add(frameGroup);
+
+      const back = new THREE.Mesh(backGeo, backMat);
+      back.position.z = -0.043;
+      back.rotation.y = Math.PI;
+      frameGroup.add(back);
+
+      const tex = textures[idx];
+      const rPhoto = photo.ratio || photo.w / photo.h;
+      const focusFromTop = FOCUS_TALL.has(photoNo) ? 0.17 : 0.5;
+      if (rPhoto < AP_RATIO) {
+        const rep = rPhoto / AP_RATIO;
+        tex.repeat.set(1, rep);
+        tex.offset.set(0, (1 - rep) * (1 - focusFromTop));
+      } else {
+        const rep = AP_RATIO / rPhoto;
+        tex.repeat.set(rep, 1);
+        tex.offset.set((1 - rep) / 2, 0);
+      }
+      tex.needsUpdate = true;
+      const photoMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+      const photoMesh = new THREE.Mesh(photoGeo, photoMat);
+      photoMesh.position.z = 0.012;
+      frameGroup.add(photoMesh);
+
+      const frame = new THREE.Mesh(frameGeo, goldFrameMat);
+      frameGroup.add(frame);
+
+      const hit = new THREE.Mesh(hitGeo, hitMat);
+      hit.position.z = 0.065;
+      hit.userData.index = idx;
+      frameGroup.add(hit);
+      hitMeshes.push(hit);
+
+      // 悬停时的暖金光晕
+      const glowMat = new THREE.MeshBasicMaterial({ map: glowSoftTex, color: 0xffd28c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+      const glow = new THREE.Mesh(glowPlaneGeo, glowMat);
+      glow.position.z = -0.07;
+      frameGroup.add(glow);
+
+      ornaments.push({
+        index: idx, root, swing, cardPivot, frameGroup, glowMat, az,
+        omega: 0.85 + cardRnd() * 0.5, phase: cardRnd() * TAU, hover: 0
+      });
+    });
+  });
+
+  /* ---------- 树下礼盒 ---------- */
+  {
+    const ribbonGold = new THREE.MeshStandardMaterial({ color: 0xe6bd70, metalness: 0.65, roughness: 0.3, emissive: 0x3a2608, emissiveIntensity: 0.3, envMapIntensity: 1.3 });
+    const ribbonRed = new THREE.MeshStandardMaterial({ color: 0xb92a34, metalness: 0.3, roughness: 0.36, emissive: 0x360508, emissiveIntensity: 0.4, envMapIntensity: 1.0 });
+    const ribbonCream = new THREE.MeshStandardMaterial({ color: 0xf0e0bc, metalness: 0.45, roughness: 0.36, emissive: 0x33260f, emissiveIntensity: 0.25, envMapIntensity: 1.1 });
+
+    function makeGift(w, h, d, boxColor, ribbonMat) {
+      const g = new THREE.Group();
+      const boxMat = new THREE.MeshStandardMaterial({ color: boxColor, roughness: 0.58, metalness: 0.08, envMapIntensity: 0.6 });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), boxMat);
+      g.add(box);
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(w + 0.055, 0.07, d + 0.055), boxMat);
+      lid.position.y = h / 2 + 0.02;
+      g.add(lid);
+      const rw = Math.max(w, d) * 0.17;
+      const ribA = new THREE.Mesh(new THREE.BoxGeometry(w + 0.07, h + 0.075, rw), ribbonMat);
+      ribA.position.y = 0.02;
+      const ribB = new THREE.Mesh(new THREE.BoxGeometry(rw, h + 0.075, d + 0.07), ribbonMat);
+      ribB.position.y = 0.02;
+      g.add(ribA, ribB);
+      // 蝴蝶结
+      const lr = Math.min(w, d) * 0.17;
+      const loopT = lr * 0.38;
+      const lgeo = new THREE.TorusGeometry(lr, loopT, 7, 16);
+      const topY = h / 2 + 0.15;
+      const l1 = new THREE.Mesh(lgeo, ribbonMat);
+      l1.position.set(-lr * 0.72, topY, 0); l1.rotation.set(Math.PI / 2 - 0.36, 0.38, 0); l1.scale.set(1.05, 0.82, 1);
+      const l2 = new THREE.Mesh(lgeo, ribbonMat);
+      l2.position.set(lr * 0.72, topY, 0); l2.rotation.set(Math.PI / 2 - 0.36, -0.38, 0); l2.scale.set(1.05, 0.82, 1);
+      const k = new THREE.Mesh(new THREE.SphereGeometry(lr * 0.42, 10, 8), ribbonMat);
+      k.position.set(0, topY + 0.01, 0);
+      g.add(l1, l2, k);
+      return g;
+    }
+
+    const gifts = [
+      { az: 0.34, r: 2.56, w: 0.72, h: 0.48, d: 0.66, box: 0xa51e2c, rib: ribbonGold, rot: 0.22 },
+      { az: -0.46, r: 2.6, w: 0.52, h: 0.36, d: 0.5, box: 0x0f5a45, rib: ribbonGold, rot: -0.3 },
+      { az: 0.02, r: 2.18, w: 0.44, h: 0.56, d: 0.44, box: 0xe9dfca, rib: ribbonRed, rot: 0.1 },
+      { az: 0.98, r: 2.36, w: 0.5, h: 0.35, d: 0.48, box: 0x8c1d2a, rib: ribbonCream, rot: 0.62 },
+      { az: -1.03, r: 2.4, w: 0.48, h: 0.4, d: 0.46, box: 0x15624f, rib: ribbonRed, rot: -0.58 },
+      { az: 2.75, r: 2.25, w: 0.56, h: 0.4, d: 0.5, box: 0xb08a4a, rib: ribbonRed, rot: 0.2 }
+    ];
+    for (const gd of gifts) {
+      const g = makeGift(gd.w, gd.h, gd.d, gd.box, gd.rib);
+      g.position.set(Math.sin(gd.az) * gd.r, gd.h / 2, Math.cos(gd.az) * gd.r);
+      g.rotation.y = gd.az + gd.rot;
+      tree.add(g);
+    }
+  }
+
+  /* ---------- 雪地光晕 + 树影 ---------- */
+  {
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry(10.5, 10.5),
+      new THREE.MeshBasicMaterial({ map: glowSoftTex, color: 0x8fc8da, transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
+    );
+    glow.rotation.x = -Math.PI / 2;
+    glow.position.set(0, 0.004, 0.4);
+    glow.renderOrder = 0;
+    tree.add(glow);
+
+    const sc = document.createElement('canvas');
+    sc.width = sc.height = 256;
+    const sx = sc.getContext('2d');
+    const sg = sx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    sg.addColorStop(0, 'rgba(0,0,0,.82)');
+    sg.addColorStop(0.42, 'rgba(0,0,0,.55)');
+    sg.addColorStop(0.75, 'rgba(0,0,0,.16)');
+    sg.addColorStop(1, 'rgba(0,0,0,0)');
+    sx.fillStyle = sg; sx.fillRect(0, 0, 256, 256);
+    const shadowTex = new THREE.CanvasTexture(sc);
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(6.8, 6.0),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false })
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.set(0, 0.008, 0.2);
+    shadow.renderOrder = 1;
+    tree.add(shadow);
+  }
+
+  /* ---------- 星空（WebGL 远景闪烁星点） ---------- */
+  let starFieldMat;
+  {
+    const r = mulberry32(31415926);
+    const pos = [], col = [], siz = [], pha = [], spd = [];
+    for (let i = 0; i < 170; i++) {
+      const x = (r() - 0.5) * 38;
+      const y = -1 + r() * 17;
+      const z = -7 - r() * 12;
+      pos.push(x, y, z);
+      const warm = r() < 0.6;
+      if (warm) { col.push(1.0, 0.88, 0.7); } else { col.push(0.72, 0.84, 1.0); }
+      siz.push(0.055 + r() * 0.13);
+      pha.push(r() * TAU);
+      spd.push(0.5 + r() * 1.1);
+    }
+    const pts = makeAdditivePoints({ positions: pos, colors: col, sizes: siz, phases: pha, speeds: spd, twinkle: 0.95 });
+    starFieldMat = pts.material;
+    scene.add(pts);
+  }
+
+  /* ---------- 尺寸 / 投屏 ---------- */
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    bgMat.uniforms.uAspect.value = w / h;
+    camera.aspect = w / h;
+    const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    const halfH = 5.92, halfW = 3.64;
+    baseDist = Math.max(halfH / tan, halfW / (tan * camera.aspect));
+    shiftPx = w >= 1000 ? Math.round(w * 0.036) : 0;
+    if (shiftPx > 0) camera.setViewOffset(w, h, -shiftPx, 0, w, h);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    const pxPerUnit = (h * dpr) / (2 * tan);
+    for (const m of [lightsMat, starFieldMat]) if (m) m.uniforms.uPxPerUnit.value = pxPerUnit;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* ---------- 交互：拖动旋转、缩放、悬停、点击 ---------- */
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const pickables = [...hitMeshes, innerCone];
+  let hoverIndex = -1, selectedIndex = -1, viewerWasOpen = false;
+  const ROT_PER_PX = 0.0062;
+
+  function pickAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(pickables, false);
+    if (!hits.length) return -1;
+    const first = hits[0];
+    if (first.object === innerCone) return -1;
+    const idx = first.object.userData.index;
+    return typeof idx === 'number' ? idx : -1;
+  }
+
+  function setHover(idx) {
+    if (idx === hoverIndex) return;
+    hoverIndex = idx;
+    if (!dragging) canvas.style.cursor = idx >= 0 ? 'pointer' : '';
+  }
+
+  function nearestFrontIndex() {
+    let best = -1, bestScore = -Infinity;
+    tree.updateMatrixWorld();
+    const wp = new THREE.Vector3();
+    for (const o of ornaments) {
+      o.root.getWorldPosition(wp);
+      const score = Math.cos(o.az + tree.rotation.y) * 1.0 + (wp.y > 1.2 && wp.y < 7.5 ? 0.15 : 0);
+      if (score > bestScore) { bestScore = score; best = o.index; }
+    }
+    return best;
+  }
+
+  function openIndex(i) {
+    if (i < 0 || !ui || !ui.openPhoto) return;
+    selectedIndex = i;
+    hoverIndex = -1;
+    ui.openPhoto(i, canvas);
+  }
+
+  const pointers = new Map();
+  let dragging = false, moved = 0, downX = 0, downY = 0, downT = 0, lastMoveT = 0, vel = 0;
+  let pinchStart = 0, pinchZoom0 = zoomTarget;
+  const AUTO_SPEED = REDUCED ? 0 : 0.17;
+  let spinVel = AUTO_SPEED;
+
+  canvas.addEventListener('pointerdown', e => {
+    if (ui && ui.isOpen && ui.isOpen()) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragging = true; moved = 0;
+      downX = e.clientX; downY = e.clientY; downT = performance.now(); lastMoveT = downT; vel = 0;
+      canvas.classList.add('dragging');
+      setHover(-1);
+    } else if (pointers.size === 2) {
+      const [a, b] = Array.from(pointers.values());
+      pinchStart = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      pinchZoom0 = zoomTarget;
+      dragging = false; moved = 99;
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) {
+      if (!dragging && e.pointerType === 'mouse' && !(ui && ui.isOpen && ui.isOpen())) {
+        setHover(pickAt(e.clientX, e.clientY));
+      }
+      return;
+    }
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+      zoomTarget = clamp(pinchZoom0 * (pinchStart / dist), ZOOM_MIN, ZOOM_MAX);
+      return;
+    }
+    if (!dragging) return;
+    moved += Math.abs(dx) + Math.abs(dy);
+    tree.rotation.y += dx * ROT_PER_PX;
+    elevation = clamp(elevation - dy * 0.0016, ELEV_MIN, ELEV_MAX);
+    const now = performance.now();
+    const dt = Math.max(8, now - lastMoveT);
+    if (Math.abs(dx) > 0) vel = vel * 0.35 + (dx * ROT_PER_PX / (dt / 1000)) * 0.65;
+    lastMoveT = now;
+  });
+
+  function endPointer(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 1) {
+      const rest = Array.from(pointers.values())[0];
+      dragging = true; downX = rest.x; downY = rest.y; moved = 99;
+      return;
+    }
+    if (pointers.size === 0) {
+      canvas.classList.remove('dragging');
+      const wasDragging = dragging;
+      dragging = false;
+      const dt = performance.now() - downT;
+      if (!wasDragging) return;
+      if (moved < 7 && dt < 650) {
+        const idx = pickAt(e.clientX, e.clientY);
+        if (idx >= 0) openIndex(idx);
+      } else {
+        spinVel = clamp(vel, -3.0, 3.0);
+      }
+      // 触屏没有 hover，抬手后清空
+      if (e.pointerType !== 'mouse') setHover(-1);
+    }
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !dragging) setHover(-1); });
+
+  canvas.addEventListener('wheel', e => {
+    if (ui && ui.isOpen && ui.isOpen()) return;
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+    zoomTarget = clamp(zoomTarget * Math.exp(dy * 0.00095), ZOOM_MIN, ZOOM_MAX);
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    if (ui && ui.isOpen && ui.isOpen()) return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (document.activeElement !== canvas && e.key.startsWith('Arrow')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); spinVel -= 1.4; }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); spinVel += 1.4; }
+    else if (e.key === 'Enter' && document.activeElement === canvas) { e.preventDefault(); openIndex(nearestFrontIndex()); }
+    else if (e.key === '+' || e.key === '=') { zoomTarget = clamp(zoomTarget * 0.88, ZOOM_MIN, ZOOM_MAX); }
+    else if (e.key === '-' || e.key === '_') { zoomTarget = clamp(zoomTarget / 0.88, ZOOM_MIN, ZOOM_MAX); }
+  });
+
+  /* ---------- 主动画循环 ---------- */
+  let started = false;
+  let last = performance.now(), t = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    const open = !!(ui && ui.isOpen && ui.isOpen());
+    if (viewerWasOpen && !open) { selectedIndex = -1; last = now; }
+    viewerWasOpen = open;
+    if (open) return;
+    t += dt;
+
+    // 旋转：拖动惯性回落到匀速自动旋转
+    if (!dragging) {
+      spinVel += (AUTO_SPEED - spinVel) * (1 - Math.exp(-dt * 0.95));
+      tree.rotation.y += spinVel * dt;
+    }
+
+    // 相机（缩放 + 俯仰）
+    zoom += (zoomTarget - zoom) * (1 - Math.exp(-dt * 8));
+    const dist = baseDist * zoom;
+    const camY = camTarget.y + Math.sin(elevation) * dist;
+    const camZ = Math.cos(elevation) * dist;
+    camera.position.set(0, camY, camZ);
+    camera.lookAt(camTarget);
+
+    // 动画 uniform
+    bgMat.uniforms.uTime.value = t;
+    for (const m of [lightsMat, starFieldMat]) if (m) m.uniforms.uTime.value = t;
+
+    // 星星呼吸
+    starGroup.scale.setScalar(1 + 0.035 * Math.sin(t * 1.9));
+    starGroup.rotation.z = Math.sin(t * 0.55) * 0.04;
+    haloMat.opacity = 0.8 + 0.12 * Math.sin(t * 1.5);
+    haloMat2.opacity = 0.46 + 0.12 * Math.sin(t * 2.1 + 0.7);
+    starLight.intensity = 6.2 + 1.2 * Math.sin(t * 1.8);
+
+    // 挂饰轻摆 + 悬停光晕
+    const activeGlow = hoverIndex >= 0 ? hoverIndex : selectedIndex;
+    for (const o of ornaments) {
+      o.swing.rotation.z = Math.sin(t * o.omega + o.phase) * 0.036 + Math.sin(t * 0.43 + o.phase * 1.7) * 0.014;
+      o.swing.rotation.x = Math.sin(t * o.omega * 0.77 + o.phase * 1.3) * 0.024;
+      const target = o.index === activeGlow ? 1 : 0;
+      o.hover += (target - o.hover) * (1 - Math.exp(-dt * 11));
+      const h = easeOut(clamp(o.hover, 0, 1));
+      o.cardPivot.scale.setScalar(1 + 0.085 * h);
+      o.glowMat.opacity = 0.56 * h;
+    }
+
+    renderer.clear();
+    renderer.render(bgScene, bgCam);
+    renderer.clearDepth();
+    renderer.render(scene, camera);
+  }
+
+  /* ---------- 首帧就绪 ---------- */
+  if (loaderBar) loaderBar.style.width = '100%';
+  if (loaderText) loaderText.textContent = '圣诞树已点亮';
+  // 预编译一次，避免揭幕时卡顿
+  try { renderer.compile(scene, camera); } catch (_) {}
+  const startNow = performance.now();
+  last = startNow; t = 0;
+  frame(startNow);
+  started = true;
+  requestAnimationFrame(() => {
+    canvas.classList.add('ready');
+    if (loader) loader.classList.add('done');
+    window.__STARLIGHT_READY__ = true;
+    window.__STARLIGHT_DEBUG__ = {
+      get tree() { return tree; }, get camera() { return camera; }, ornaments,
+      get hoverIndex() { return hoverIndex; }, get spinVel() { return spinVel; },
+      openIndex, pickAt, renderer, scene
+    };
+  });
+}
+
+boot().catch(showFallback);
 </script>
 </body>
 </html>
